@@ -15,6 +15,13 @@
       "when": 1790839215850,
       "tag": "0001_seed_demo_operations_data",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790839376622,
+      "tag": "0002_operations_aggregate_functions",
+      "breakpoints": true
     }
   ]
 }

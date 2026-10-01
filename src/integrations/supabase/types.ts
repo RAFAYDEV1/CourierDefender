@@ -316,12 +316,61 @@ export type Database = {
     }
     Functions: {
       can_write: { Args: { _user_id: string }; Returns: boolean }
+      courier_performance: {
+        Args: { _from?: string; _to?: string }
+        Returns: {
+          avg_delivery_days: number
+          charges: number
+          cod_delivered: number
+          code: string
+          courier_id: string
+          delivered: number
+          failed: number
+          in_flight: number
+          name: string
+          outstanding: number
+          returned: number
+          returns_missing: number
+          returns_received: number
+          status: Database["public"]["Enums"]["courier_status"]
+          total: number
+        }[]
+      }
+      dashboard_summary: { Args: never; Returns: Json }
+      dispatch_batch_list: {
+        Args: { _courier?: string; _limit?: number; _offset?: number }
+        Returns: Json
+      }
+      global_search: { Args: { _q: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      parcel_trends: {
+        Args: { _days?: number }
+        Returns: {
+          day: string
+          delivered: number
+          dispatched: number
+          returned: number
+        }[]
+      }
+      search_parcels: {
+        Args: {
+          _batch?: string
+          _courier?: string
+          _from?: string
+          _limit?: number
+          _offset?: number
+          _payment?: Database["public"]["Enums"]["payment_status"][]
+          _q?: string
+          _statuses?: Database["public"]["Enums"]["parcel_status"][]
+          _to?: string
+        }
+        Returns: Json
       }
       status_path: {
         Args: { _status: Database["public"]["Enums"]["parcel_status"] }
