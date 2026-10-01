@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790839172811,
+      "tag": "0000_courier_core_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790839215850,
+      "tag": "0001_seed_demo_operations_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790839376622,
+      "tag": "0002_operations_aggregate_functions",
+      "breakpoints": true
+    }
+  ]
+}
