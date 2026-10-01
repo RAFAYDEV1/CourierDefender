@@ -14,16 +14,343 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      couriers: {
+        Row: {
+          address: string | null
+          code: string
+          contact_person: string | null
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          payment_terms: string | null
+          phone: string | null
+          status: Database["public"]["Enums"]["courier_status"]
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          code: string
+          contact_person?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          payment_terms?: string | null
+          phone?: string | null
+          status?: Database["public"]["Enums"]["courier_status"]
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          code?: string
+          contact_person?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          payment_terms?: string | null
+          phone?: string | null
+          status?: Database["public"]["Enums"]["courier_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dispatch_batches: {
+        Row: {
+          batch_no: string
+          courier_id: string
+          created_at: string
+          created_by: string | null
+          dispatch_date: string
+          id: string
+          notes: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          batch_no: string
+          courier_id: string
+          created_at?: string
+          created_by?: string | null
+          dispatch_date?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          batch_no?: string
+          courier_id?: string
+          created_at?: string
+          created_by?: string | null
+          dispatch_date?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dispatch_batches_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          city: string | null
+          created_at: string
+          customer_address: string | null
+          customer_name: string
+          customer_phone: string | null
+          id: string
+          order_no: string
+          total_amount: number
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          customer_address?: string | null
+          customer_name: string
+          customer_phone?: string | null
+          id?: string
+          order_no: string
+          total_amount?: number
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          customer_address?: string | null
+          customer_name?: string
+          customer_phone?: string | null
+          id?: string
+          order_no?: string
+          total_amount?: number
+        }
+        Relationships: []
+      }
+      parcel_status_history: {
+        Row: {
+          changed_by: string | null
+          changed_by_name: string | null
+          created_at: string
+          from_status: Database["public"]["Enums"]["parcel_status"] | null
+          id: string
+          note: string | null
+          parcel_id: string
+          to_status: Database["public"]["Enums"]["parcel_status"]
+        }
+        Insert: {
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["parcel_status"] | null
+          id?: string
+          note?: string | null
+          parcel_id: string
+          to_status: Database["public"]["Enums"]["parcel_status"]
+        }
+        Update: {
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["parcel_status"] | null
+          id?: string
+          note?: string | null
+          parcel_id?: string
+          to_status?: Database["public"]["Enums"]["parcel_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parcel_status_history_parcel_id_fkey"
+            columns: ["parcel_id"]
+            isOneToOne: false
+            referencedRelation: "parcels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      parcels: {
+        Row: {
+          cod_amount: number
+          courier_charges: number
+          courier_id: string | null
+          created_at: string
+          delivered_at: string | null
+          dispatch_batch_id: string | null
+          dispatched_at: string | null
+          expected_delivery_date: string | null
+          id: string
+          item_count: number
+          notes: string | null
+          order_id: string
+          parcel_no: string
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          return_received_at: string | null
+          returned_at: string | null
+          status: Database["public"]["Enums"]["parcel_status"]
+          tracking_number: string | null
+          updated_at: string
+          weight_kg: number
+        }
+        Insert: {
+          cod_amount?: number
+          courier_charges?: number
+          courier_id?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          dispatch_batch_id?: string | null
+          dispatched_at?: string | null
+          expected_delivery_date?: string | null
+          id?: string
+          item_count?: number
+          notes?: string | null
+          order_id: string
+          parcel_no: string
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          return_received_at?: string | null
+          returned_at?: string | null
+          status?: Database["public"]["Enums"]["parcel_status"]
+          tracking_number?: string | null
+          updated_at?: string
+          weight_kg?: number
+        }
+        Update: {
+          cod_amount?: number
+          courier_charges?: number
+          courier_id?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          dispatch_batch_id?: string | null
+          dispatched_at?: string | null
+          expected_delivery_date?: string | null
+          id?: string
+          item_count?: number
+          notes?: string | null
+          order_id?: string
+          parcel_no?: string
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          return_received_at?: string | null
+          returned_at?: string | null
+          status?: Database["public"]["Enums"]["parcel_status"]
+          tracking_number?: string | null
+          updated_at?: string
+          weight_kg?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parcels_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parcels_dispatch_batch_id_fkey"
+            columns: ["dispatch_batch_id"]
+            isOneToOne: false
+            referencedRelation: "dispatch_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parcels_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_write: { Args: { _user_id: string }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      status_path: {
+        Args: { _status: Database["public"]["Enums"]["parcel_status"] }
+        Returns: Database["public"]["Enums"]["parcel_status"][]
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role:
+        | "super_admin"
+        | "operations_manager"
+        | "warehouse_staff"
+        | "accounts_staff"
+        | "viewer"
+      courier_status: "active" | "inactive"
+      parcel_status:
+        | "pending"
+        | "ready_for_dispatch"
+        | "dispatched"
+        | "in_transit"
+        | "out_for_delivery"
+        | "delivered"
+        | "delivery_failed"
+        | "returned"
+        | "return_in_transit"
+        | "return_received"
+        | "return_missing"
+        | "complaint_raised"
+        | "cancelled"
+      payment_status: "unpaid" | "partially_paid" | "paid" | "disputed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +477,31 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: [
+        "super_admin",
+        "operations_manager",
+        "warehouse_staff",
+        "accounts_staff",
+        "viewer",
+      ],
+      courier_status: ["active", "inactive"],
+      parcel_status: [
+        "pending",
+        "ready_for_dispatch",
+        "dispatched",
+        "in_transit",
+        "out_for_delivery",
+        "delivered",
+        "delivery_failed",
+        "returned",
+        "return_in_transit",
+        "return_received",
+        "return_missing",
+        "complaint_raised",
+        "cancelled",
+      ],
+      payment_status: ["unpaid", "partially_paid", "paid", "disputed"],
+    },
   },
 } as const
