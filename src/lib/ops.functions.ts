@@ -3,6 +3,12 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PARCEL_STATUSES, type ParcelStatus, type PaymentStatus, type AppRole } from "./status";
 
+function clean<T extends Record<string, unknown>>(o: T) {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as {
+    [K in keyof T]: Exclude<T[K], undefined>;
+  };
+}
+
 function fail(error: { message: string } | null, fallback: string): never {
   console.error(fallback, error);
   throw new Error(error?.message || fallback);
@@ -137,7 +143,7 @@ export const listParcels = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => parcelFilterSchema.parse(d ?? {}))
   .handler(async ({ data, context }) => {
-    const { data: res, error } = await context.supabase.rpc("search_parcels", {
+    const { data: res, error } = await context.supabase.rpc("search_parcels", clean({
       _q: data.q?.trim() || undefined,
       _statuses: data.status?.length ? data.status : undefined,
       _courier: data.courier,
@@ -147,7 +153,7 @@ export const listParcels = createServerFn({ method: "GET" })
       _batch: data.batch,
       _limit: data.pageSize,
       _offset: (data.page - 1) * data.pageSize,
-    });
+    }));
     if (error) fail(error, "Unable to load parcels");
     const out = res as unknown as { total: number; rows: ParcelRow[] };
     return { total: Number(out.total), rows: out.rows ?? [] };
@@ -184,11 +190,11 @@ export const changeParcelStatus = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.rpc("change_parcel_status", {
+    const { error } = await context.supabase.rpc("change_parcel_status", clean({
       _parcel: data.id,
       _to: data.to,
       _note: data.note,
-    });
+    }));
     if (error) fail(error, "Unable to update the parcel status");
     return { ok: true };
   });
@@ -240,7 +246,16 @@ export const saveCourier = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => courierSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { id, ...rest } = data;
-    const payload = { ...rest, email: rest.email || null };
+    const payload = {
+      code: rest.code,
+      name: rest.name,
+      contact_person: rest.contact_person ?? null,
+      phone: rest.phone ?? null,
+      email: rest.email || null,
+      address: rest.address ?? null,
+      payment_terms: rest.payment_terms ?? null,
+      notes: rest.notes ?? null,
+    };
     const q = id
       ? context.supabase.from("couriers").update(payload).eq("id", id).select("id").single()
       : context.supabase.from("couriers").insert(payload).select("id").single();
@@ -299,11 +314,11 @@ export const listDispatches = createServerFn({ method: "GET" })
       .parse(d ?? {}),
   )
   .handler(async ({ data, context }) => {
-    const { data: res, error } = await context.supabase.rpc("dispatch_batch_list", {
+    const { data: res, error } = await context.supabase.rpc("dispatch_batch_list", clean({
       _courier: data.courier,
       _limit: data.pageSize,
       _offset: (data.page - 1) * data.pageSize,
-    });
+    }));
     if (error) fail(error, "Unable to load dispatches");
     const out = res as unknown as { total: number; rows: BatchRow[] };
     return { total: Number(out.total), rows: out.rows ?? [] };
@@ -348,12 +363,12 @@ export const createDispatch = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { data: id, error } = await context.supabase.rpc("create_dispatch_batch", {
+    const { data: id, error } = await context.supabase.rpc("create_dispatch_batch", clean({
       _courier: data.courier,
       _parcels: data.parcels,
       _date: data.date,
       _notes: data.notes,
-    });
+    }));
     if (error) fail(error, "Unable to create the dispatch batch");
     return { id: id as string };
   });
