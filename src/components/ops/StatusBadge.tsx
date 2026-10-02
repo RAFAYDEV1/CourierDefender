@@ -16,9 +16,9 @@ export function ToneBadge({
   className,
 }: {
   tone: Tone;
-  glyph?: string;
+  glyph?: string | undefined;
   children: React.ReactNode;
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <span
@@ -38,7 +38,7 @@ export function ToneBadge({
   );
 }
 
-export function StatusBadge({ status, className }: { status: ParcelStatus; className?: string }) {
+export function StatusBadge({ status, className }: { status: ParcelStatus; className?: string | undefined }) {
   const meta = PARCEL_STATUS_META[status];
   return (
     <AnimatePresence mode="wait" initial={false}>
