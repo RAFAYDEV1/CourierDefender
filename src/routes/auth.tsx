@@ -94,7 +94,20 @@ function AuthPage() {
       });
 
       if (error) {
-        setErrorMsg(error.message);
+        if (
+          error.message.toLowerCase().includes("weak") ||
+          error.message.toLowerCase().includes("known") ||
+          error.message.toLowerCase().includes("leaked") ||
+          error.message.toLowerCase().includes("easy to guess")
+        ) {
+          setErrorMsg(
+            "Supabase's breach-protection is blocking this password. " +
+              "Either disable \"Leaked password protection\" in Supabase → Authentication → Sign In/Up, " +
+              "or use a more unique password (e.g. Parcelo@2026!).",
+          );
+        } else {
+          setErrorMsg(error.message);
+        }
         return;
       }
 
@@ -120,7 +133,7 @@ function AuthPage() {
 
   const fillSuperAdmin = () => {
     setEmail("superadmin@mybusiness.com");
-    setPassword("Admin123!");
+    setPassword("Parcelo@Sup3r2026!");
     setFullName("Super Admin");
     setErrorMsg(null);
     toast.info("Prefilled Super Admin credentials", {
@@ -130,7 +143,7 @@ function AuthPage() {
 
   const fillViewer = () => {
     setEmail("viewer@mybusiness.com");
-    setPassword("Viewer123!");
+    setPassword("Parcelo@View3r2026!");
     setFullName("Operations Viewer");
     setErrorMsg(null);
     toast.info("Prefilled Viewer credentials");
