@@ -106,8 +106,14 @@ export const parcelFilterSchema = z.object({
   status: z.array(parcelStatusEnum).optional(),
   courier: z.string().uuid().optional(),
   payment: z.array(paymentEnum).optional(),
-  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  from: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  to: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   batch: z.string().uuid().optional(),
   page: z.number().int().min(1).default(1),
   pageSize: z.number().int().min(5).max(100).default(25),
@@ -143,17 +149,20 @@ export const listParcels = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => parcelFilterSchema.parse(d ?? {}))
   .handler(async ({ data, context }) => {
-    const { data: res, error } = await context.supabase.rpc("search_parcels", clean({
-      _q: data.q?.trim() || undefined,
-      _statuses: data.status?.length ? data.status : undefined,
-      _courier: data.courier,
-      _payment: data.payment?.length ? data.payment : undefined,
-      _from: data.from,
-      _to: data.to,
-      _batch: data.batch,
-      _limit: data.pageSize,
-      _offset: (data.page - 1) * data.pageSize,
-    }));
+    const { data: res, error } = await context.supabase.rpc(
+      "search_parcels",
+      clean({
+        _q: data.q?.trim() || undefined,
+        _statuses: data.status?.length ? data.status : undefined,
+        _courier: data.courier,
+        _payment: data.payment?.length ? data.payment : undefined,
+        _from: data.from,
+        _to: data.to,
+        _batch: data.batch,
+        _limit: data.pageSize,
+        _offset: (data.page - 1) * data.pageSize,
+      }),
+    );
     if (error) fail(error, "Unable to load parcels");
     const out = res as unknown as { total: number; rows: ParcelRow[] };
     return { total: Number(out.total), rows: out.rows ?? [] };
@@ -190,11 +199,14 @@ export const changeParcelStatus = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.rpc("change_parcel_status", clean({
-      _parcel: data.id,
-      _to: data.to,
-      _note: data.note,
-    }));
+    const { error } = await context.supabase.rpc(
+      "change_parcel_status",
+      clean({
+        _parcel: data.id,
+        _to: data.to,
+        _note: data.note,
+      }),
+    );
     if (error) fail(error, "Unable to update the parcel status");
     return { ok: true };
   });
@@ -231,7 +243,12 @@ export const listCouriers = createServerFn({ method: "GET" })
 
 const courierSchema = z.object({
   id: z.string().uuid().optional(),
-  code: z.string().trim().min(2).max(8).transform((s) => s.toUpperCase()),
+  code: z
+    .string()
+    .trim()
+    .min(2)
+    .max(8)
+    .transform((s) => s.toUpperCase()),
   name: z.string().trim().min(2).max(120),
   contact_person: z.string().trim().max(120).optional().nullable(),
   phone: z.string().trim().max(40).optional().nullable(),
@@ -261,7 +278,8 @@ export const saveCourier = createServerFn({ method: "POST" })
       : context.supabase.from("couriers").insert(payload).select("id").single();
     const { data: row, error } = await q;
     if (error) {
-      if (error.code === "23505") throw new Error(`A courier with code ${payload.code} already exists.`);
+      if (error.code === "23505")
+        throw new Error(`A courier with code ${payload.code} already exists.`);
       if (error.code === "42501") throw new Error("You do not have permission to manage couriers.");
       fail(error, "Unable to save courier");
     }
@@ -314,11 +332,14 @@ export const listDispatches = createServerFn({ method: "GET" })
       .parse(d ?? {}),
   )
   .handler(async ({ data, context }) => {
-    const { data: res, error } = await context.supabase.rpc("dispatch_batch_list", clean({
-      _courier: data.courier,
-      _limit: data.pageSize,
-      _offset: (data.page - 1) * data.pageSize,
-    }));
+    const { data: res, error } = await context.supabase.rpc(
+      "dispatch_batch_list",
+      clean({
+        _courier: data.courier,
+        _limit: data.pageSize,
+        _offset: (data.page - 1) * data.pageSize,
+      }),
+    );
     if (error) fail(error, "Unable to load dispatches");
     const out = res as unknown as { total: number; rows: BatchRow[] };
     return { total: Number(out.total), rows: out.rows ?? [] };
@@ -342,7 +363,9 @@ export const listReadyParcels = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("parcels")
-      .select("id, parcel_no, cod_amount, weight_kg, courier_charges, status, orders(order_no, customer_name, city)")
+      .select(
+        "id, parcel_no, cod_amount, weight_kg, courier_charges, status, orders(order_no, customer_name, city)",
+      )
       .in("status", ["pending", "ready_for_dispatch"])
       .order("created_at", { ascending: true })
       .limit(200);
@@ -363,20 +386,35 @@ export const createDispatch = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { data: id, error } = await context.supabase.rpc("create_dispatch_batch", clean({
-      _courier: data.courier,
-      _parcels: data.parcels,
-      _date: data.date,
-      _notes: data.notes,
-    }));
+    const { data: id, error } = await context.supabase.rpc(
+      "create_dispatch_batch",
+      clean({
+        _courier: data.courier,
+        _parcels: data.parcels,
+        _date: data.date,
+        _notes: data.notes,
+      }),
+    );
     if (error) fail(error, "Unable to create the dispatch batch");
     return { id: id as string };
   });
 
 /* ---------------- Global search ---------------- */
 export type SearchResults = {
-  parcels: { id: string; parcel_no: string; status: ParcelStatus; customer_name: string; tracking_number: string | null }[];
-  orders: { id: string; order_no: string; customer_name: string; city: string | null; parcel_id: string | null }[];
+  parcels: {
+    id: string;
+    parcel_no: string;
+    status: ParcelStatus;
+    customer_name: string;
+    tracking_number: string | null;
+  }[];
+  orders: {
+    id: string;
+    order_no: string;
+    customer_name: string;
+    city: string | null;
+    parcel_id: string | null;
+  }[];
   batches: { id: string; batch_no: string; dispatch_date: string; courier_name: string }[];
   couriers: { id: string; code: string; name: string; status: string }[];
 };

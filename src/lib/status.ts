@@ -12,14 +12,24 @@ export type StatusGroup = "pre_dispatch" | "in_flight" | "completed" | "exceptio
 
 export const PARCEL_STATUS_META: Record<ParcelStatus, StatusMeta> = {
   pending: { label: "Pending", tone: "neutral", glyph: "•", group: "pre_dispatch" },
-  ready_for_dispatch: { label: "Ready for dispatch", tone: "info", glyph: "•", group: "pre_dispatch" },
+  ready_for_dispatch: {
+    label: "Ready for dispatch",
+    tone: "info",
+    glyph: "•",
+    group: "pre_dispatch",
+  },
   dispatched: { label: "Dispatched", tone: "info", glyph: "→", group: "in_flight" },
   in_transit: { label: "In transit", tone: "info", glyph: "→", group: "in_flight" },
   out_for_delivery: { label: "Out for delivery", tone: "info", glyph: "→", group: "in_flight" },
   delivered: { label: "Delivered", tone: "success", glyph: "✓", group: "completed" },
   delivery_failed: { label: "Delivery failed", tone: "danger", glyph: "!", group: "exception" },
   returned: { label: "Returned", tone: "warning", glyph: "↩", group: "return_flow" },
-  return_in_transit: { label: "Return in transit", tone: "warning", glyph: "↩", group: "return_flow" },
+  return_in_transit: {
+    label: "Return in transit",
+    tone: "warning",
+    glyph: "↩",
+    group: "return_flow",
+  },
   return_received: { label: "Return received", tone: "success", glyph: "✓", group: "completed" },
   return_missing: { label: "Return missing", tone: "danger", glyph: "×", group: "exception" },
   complaint_raised: { label: "Complaint raised", tone: "danger", glyph: "!", group: "exception" },
@@ -28,7 +38,10 @@ export const PARCEL_STATUS_META: Record<ParcelStatus, StatusMeta> = {
 
 export const PARCEL_STATUSES = Object.keys(PARCEL_STATUS_META) as ParcelStatus[];
 
-export const PAYMENT_STATUS_META: Record<PaymentStatus, { label: string; tone: Tone; glyph: string }> = {
+export const PAYMENT_STATUS_META: Record<
+  PaymentStatus,
+  { label: string; tone: Tone; glyph: string }
+> = {
   unpaid: { label: "Unpaid", tone: "danger", glyph: "×" },
   partially_paid: { label: "Partially paid", tone: "warning", glyph: "~" },
   paid: { label: "Paid", tone: "success", glyph: "✓" },
@@ -37,9 +50,18 @@ export const PAYMENT_STATUS_META: Record<PaymentStatus, { label: string; tone: T
 
 export const ROLE_META: Record<AppRole, { label: string; description: string }> = {
   super_admin: { label: "Super admin", description: "Full access to every module and setting" },
-  operations_manager: { label: "Operations manager", description: "Dispatch, parcels, deliveries and returns" },
-  warehouse_staff: { label: "Warehouse staff", description: "Receiving, dispatch handling and returns" },
-  accounts_staff: { label: "Accounts staff", description: "Courier payments and financial reports" },
+  operations_manager: {
+    label: "Operations manager",
+    description: "Dispatch, parcels, deliveries and returns",
+  },
+  warehouse_staff: {
+    label: "Warehouse staff",
+    description: "Receiving, dispatch handling and returns",
+  },
+  accounts_staff: {
+    label: "Accounts staff",
+    description: "Courier payments and financial reports",
+  },
   viewer: { label: "Viewer", description: "Read-only access" },
 };
 

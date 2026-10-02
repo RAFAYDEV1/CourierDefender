@@ -1,407 +1,397 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
-  }
+    PostgrestVersion: "14.18";
+  };
   public: {
     Tables: {
       couriers: {
         Row: {
-          address: string | null
-          code: string
-          contact_person: string | null
-          created_at: string
-          email: string | null
-          id: string
-          name: string
-          notes: string | null
-          payment_terms: string | null
-          phone: string | null
-          status: Database["public"]["Enums"]["courier_status"]
-          updated_at: string
-        }
+          address: string | null;
+          code: string;
+          contact_person: string | null;
+          created_at: string;
+          email: string | null;
+          id: string;
+          name: string;
+          notes: string | null;
+          payment_terms: string | null;
+          phone: string | null;
+          status: Database["public"]["Enums"]["courier_status"];
+          updated_at: string;
+        };
         Insert: {
-          address?: string | null
-          code: string
-          contact_person?: string | null
-          created_at?: string
-          email?: string | null
-          id?: string
-          name: string
-          notes?: string | null
-          payment_terms?: string | null
-          phone?: string | null
-          status?: Database["public"]["Enums"]["courier_status"]
-          updated_at?: string
-        }
+          address?: string | null;
+          code: string;
+          contact_person?: string | null;
+          created_at?: string;
+          email?: string | null;
+          id?: string;
+          name: string;
+          notes?: string | null;
+          payment_terms?: string | null;
+          phone?: string | null;
+          status?: Database["public"]["Enums"]["courier_status"];
+          updated_at?: string;
+        };
         Update: {
-          address?: string | null
-          code?: string
-          contact_person?: string | null
-          created_at?: string
-          email?: string | null
-          id?: string
-          name?: string
-          notes?: string | null
-          payment_terms?: string | null
-          phone?: string | null
-          status?: Database["public"]["Enums"]["courier_status"]
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          address?: string | null;
+          code?: string;
+          contact_person?: string | null;
+          created_at?: string;
+          email?: string | null;
+          id?: string;
+          name?: string;
+          notes?: string | null;
+          payment_terms?: string | null;
+          phone?: string | null;
+          status?: Database["public"]["Enums"]["courier_status"];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       dispatch_batches: {
         Row: {
-          batch_no: string
-          courier_id: string
-          created_at: string
-          created_by: string | null
-          dispatch_date: string
-          id: string
-          notes: string | null
-          status: string
-          updated_at: string
-        }
+          batch_no: string;
+          courier_id: string;
+          created_at: string;
+          created_by: string | null;
+          dispatch_date: string;
+          id: string;
+          notes: string | null;
+          status: string;
+          updated_at: string;
+        };
         Insert: {
-          batch_no: string
-          courier_id: string
-          created_at?: string
-          created_by?: string | null
-          dispatch_date?: string
-          id?: string
-          notes?: string | null
-          status?: string
-          updated_at?: string
-        }
+          batch_no: string;
+          courier_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          dispatch_date?: string;
+          id?: string;
+          notes?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
         Update: {
-          batch_no?: string
-          courier_id?: string
-          created_at?: string
-          created_by?: string | null
-          dispatch_date?: string
-          id?: string
-          notes?: string | null
-          status?: string
-          updated_at?: string
-        }
+          batch_no?: string;
+          courier_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          dispatch_date?: string;
+          id?: string;
+          notes?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "dispatch_batches_courier_id_fkey"
-            columns: ["courier_id"]
-            isOneToOne: false
-            referencedRelation: "couriers"
-            referencedColumns: ["id"]
+            foreignKeyName: "dispatch_batches_courier_id_fkey";
+            columns: ["courier_id"];
+            isOneToOne: false;
+            referencedRelation: "couriers";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       orders: {
         Row: {
-          city: string | null
-          created_at: string
-          customer_address: string | null
-          customer_name: string
-          customer_phone: string | null
-          id: string
-          order_no: string
-          total_amount: number
-        }
+          city: string | null;
+          created_at: string;
+          customer_address: string | null;
+          customer_name: string;
+          customer_phone: string | null;
+          id: string;
+          order_no: string;
+          total_amount: number;
+        };
         Insert: {
-          city?: string | null
-          created_at?: string
-          customer_address?: string | null
-          customer_name: string
-          customer_phone?: string | null
-          id?: string
-          order_no: string
-          total_amount?: number
-        }
+          city?: string | null;
+          created_at?: string;
+          customer_address?: string | null;
+          customer_name: string;
+          customer_phone?: string | null;
+          id?: string;
+          order_no: string;
+          total_amount?: number;
+        };
         Update: {
-          city?: string | null
-          created_at?: string
-          customer_address?: string | null
-          customer_name?: string
-          customer_phone?: string | null
-          id?: string
-          order_no?: string
-          total_amount?: number
-        }
-        Relationships: []
-      }
+          city?: string | null;
+          created_at?: string;
+          customer_address?: string | null;
+          customer_name?: string;
+          customer_phone?: string | null;
+          id?: string;
+          order_no?: string;
+          total_amount?: number;
+        };
+        Relationships: [];
+      };
       parcel_status_history: {
         Row: {
-          changed_by: string | null
-          changed_by_name: string | null
-          created_at: string
-          from_status: Database["public"]["Enums"]["parcel_status"] | null
-          id: string
-          note: string | null
-          parcel_id: string
-          to_status: Database["public"]["Enums"]["parcel_status"]
-        }
+          changed_by: string | null;
+          changed_by_name: string | null;
+          created_at: string;
+          from_status: Database["public"]["Enums"]["parcel_status"] | null;
+          id: string;
+          note: string | null;
+          parcel_id: string;
+          to_status: Database["public"]["Enums"]["parcel_status"];
+        };
         Insert: {
-          changed_by?: string | null
-          changed_by_name?: string | null
-          created_at?: string
-          from_status?: Database["public"]["Enums"]["parcel_status"] | null
-          id?: string
-          note?: string | null
-          parcel_id: string
-          to_status: Database["public"]["Enums"]["parcel_status"]
-        }
+          changed_by?: string | null;
+          changed_by_name?: string | null;
+          created_at?: string;
+          from_status?: Database["public"]["Enums"]["parcel_status"] | null;
+          id?: string;
+          note?: string | null;
+          parcel_id: string;
+          to_status: Database["public"]["Enums"]["parcel_status"];
+        };
         Update: {
-          changed_by?: string | null
-          changed_by_name?: string | null
-          created_at?: string
-          from_status?: Database["public"]["Enums"]["parcel_status"] | null
-          id?: string
-          note?: string | null
-          parcel_id?: string
-          to_status?: Database["public"]["Enums"]["parcel_status"]
-        }
+          changed_by?: string | null;
+          changed_by_name?: string | null;
+          created_at?: string;
+          from_status?: Database["public"]["Enums"]["parcel_status"] | null;
+          id?: string;
+          note?: string | null;
+          parcel_id?: string;
+          to_status?: Database["public"]["Enums"]["parcel_status"];
+        };
         Relationships: [
           {
-            foreignKeyName: "parcel_status_history_parcel_id_fkey"
-            columns: ["parcel_id"]
-            isOneToOne: false
-            referencedRelation: "parcels"
-            referencedColumns: ["id"]
+            foreignKeyName: "parcel_status_history_parcel_id_fkey";
+            columns: ["parcel_id"];
+            isOneToOne: false;
+            referencedRelation: "parcels";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       parcels: {
         Row: {
-          cod_amount: number
-          courier_charges: number
-          courier_id: string | null
-          created_at: string
-          delivered_at: string | null
-          dispatch_batch_id: string | null
-          dispatched_at: string | null
-          expected_delivery_date: string | null
-          id: string
-          item_count: number
-          notes: string | null
-          order_id: string
-          parcel_no: string
-          payment_status: Database["public"]["Enums"]["payment_status"]
-          return_received_at: string | null
-          returned_at: string | null
-          status: Database["public"]["Enums"]["parcel_status"]
-          tracking_number: string | null
-          updated_at: string
-          weight_kg: number
-        }
+          cod_amount: number;
+          courier_charges: number;
+          courier_id: string | null;
+          created_at: string;
+          delivered_at: string | null;
+          dispatch_batch_id: string | null;
+          dispatched_at: string | null;
+          expected_delivery_date: string | null;
+          id: string;
+          item_count: number;
+          notes: string | null;
+          order_id: string;
+          parcel_no: string;
+          payment_status: Database["public"]["Enums"]["payment_status"];
+          return_received_at: string | null;
+          returned_at: string | null;
+          status: Database["public"]["Enums"]["parcel_status"];
+          tracking_number: string | null;
+          updated_at: string;
+          weight_kg: number;
+        };
         Insert: {
-          cod_amount?: number
-          courier_charges?: number
-          courier_id?: string | null
-          created_at?: string
-          delivered_at?: string | null
-          dispatch_batch_id?: string | null
-          dispatched_at?: string | null
-          expected_delivery_date?: string | null
-          id?: string
-          item_count?: number
-          notes?: string | null
-          order_id: string
-          parcel_no: string
-          payment_status?: Database["public"]["Enums"]["payment_status"]
-          return_received_at?: string | null
-          returned_at?: string | null
-          status?: Database["public"]["Enums"]["parcel_status"]
-          tracking_number?: string | null
-          updated_at?: string
-          weight_kg?: number
-        }
+          cod_amount?: number;
+          courier_charges?: number;
+          courier_id?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          dispatch_batch_id?: string | null;
+          dispatched_at?: string | null;
+          expected_delivery_date?: string | null;
+          id?: string;
+          item_count?: number;
+          notes?: string | null;
+          order_id: string;
+          parcel_no: string;
+          payment_status?: Database["public"]["Enums"]["payment_status"];
+          return_received_at?: string | null;
+          returned_at?: string | null;
+          status?: Database["public"]["Enums"]["parcel_status"];
+          tracking_number?: string | null;
+          updated_at?: string;
+          weight_kg?: number;
+        };
         Update: {
-          cod_amount?: number
-          courier_charges?: number
-          courier_id?: string | null
-          created_at?: string
-          delivered_at?: string | null
-          dispatch_batch_id?: string | null
-          dispatched_at?: string | null
-          expected_delivery_date?: string | null
-          id?: string
-          item_count?: number
-          notes?: string | null
-          order_id?: string
-          parcel_no?: string
-          payment_status?: Database["public"]["Enums"]["payment_status"]
-          return_received_at?: string | null
-          returned_at?: string | null
-          status?: Database["public"]["Enums"]["parcel_status"]
-          tracking_number?: string | null
-          updated_at?: string
-          weight_kg?: number
-        }
+          cod_amount?: number;
+          courier_charges?: number;
+          courier_id?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          dispatch_batch_id?: string | null;
+          dispatched_at?: string | null;
+          expected_delivery_date?: string | null;
+          id?: string;
+          item_count?: number;
+          notes?: string | null;
+          order_id?: string;
+          parcel_no?: string;
+          payment_status?: Database["public"]["Enums"]["payment_status"];
+          return_received_at?: string | null;
+          returned_at?: string | null;
+          status?: Database["public"]["Enums"]["parcel_status"];
+          tracking_number?: string | null;
+          updated_at?: string;
+          weight_kg?: number;
+        };
         Relationships: [
           {
-            foreignKeyName: "parcels_courier_id_fkey"
-            columns: ["courier_id"]
-            isOneToOne: false
-            referencedRelation: "couriers"
-            referencedColumns: ["id"]
+            foreignKeyName: "parcels_courier_id_fkey";
+            columns: ["courier_id"];
+            isOneToOne: false;
+            referencedRelation: "couriers";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "parcels_dispatch_batch_id_fkey"
-            columns: ["dispatch_batch_id"]
-            isOneToOne: false
-            referencedRelation: "dispatch_batches"
-            referencedColumns: ["id"]
+            foreignKeyName: "parcels_dispatch_batch_id_fkey";
+            columns: ["dispatch_batch_id"];
+            isOneToOne: false;
+            referencedRelation: "dispatch_batches";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "parcels_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
+            foreignKeyName: "parcels_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       profiles: {
         Row: {
-          created_at: string
-          email: string | null
-          full_name: string | null
-          id: string
-        }
+          created_at: string;
+          email: string | null;
+          full_name: string | null;
+          id: string;
+        };
         Insert: {
-          created_at?: string
-          email?: string | null
-          full_name?: string | null
-          id: string
-        }
+          created_at?: string;
+          email?: string | null;
+          full_name?: string | null;
+          id: string;
+        };
         Update: {
-          created_at?: string
-          email?: string | null
-          full_name?: string | null
-          id?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          email?: string | null;
+          full_name?: string | null;
+          id?: string;
+        };
+        Relationships: [];
+      };
       user_roles: {
         Row: {
-          created_at: string
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          created_at: string;
+          id: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Insert: {
-          created_at?: string
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          created_at?: string;
+          id?: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Update: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
-    }
+          created_at?: string;
+          id?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
-      can_write: { Args: { _user_id: string }; Returns: boolean }
+      can_write: { Args: { _user_id: string }; Returns: boolean };
       change_parcel_status: {
         Args: {
-          _note?: string
-          _parcel: string
-          _to: Database["public"]["Enums"]["parcel_status"]
-        }
-        Returns: undefined
-      }
+          _note?: string;
+          _parcel: string;
+          _to: Database["public"]["Enums"]["parcel_status"];
+        };
+        Returns: undefined;
+      };
       courier_performance: {
-        Args: { _from?: string; _to?: string }
+        Args: { _from?: string; _to?: string };
         Returns: {
-          avg_delivery_days: number
-          charges: number
-          cod_delivered: number
-          code: string
-          courier_id: string
-          delivered: number
-          failed: number
-          in_flight: number
-          name: string
-          outstanding: number
-          returned: number
-          returns_missing: number
-          returns_received: number
-          status: Database["public"]["Enums"]["courier_status"]
-          total: number
-        }[]
-      }
+          avg_delivery_days: number;
+          charges: number;
+          cod_delivered: number;
+          code: string;
+          courier_id: string;
+          delivered: number;
+          failed: number;
+          in_flight: number;
+          name: string;
+          outstanding: number;
+          returned: number;
+          returns_missing: number;
+          returns_received: number;
+          status: Database["public"]["Enums"]["courier_status"];
+          total: number;
+        }[];
+      };
       create_dispatch_batch: {
         Args: {
-          _courier: string
-          _date?: string
-          _notes?: string
-          _parcels: string[]
-        }
-        Returns: string
-      }
-      dashboard_summary: { Args: never; Returns: Json }
+          _courier: string;
+          _date?: string;
+          _notes?: string;
+          _parcels: string[];
+        };
+        Returns: string;
+      };
+      dashboard_summary: { Args: never; Returns: Json };
       dispatch_batch_list: {
-        Args: { _courier?: string; _limit?: number; _offset?: number }
-        Returns: Json
-      }
-      global_search: { Args: { _q: string }; Returns: Json }
+        Args: { _courier?: string; _limit?: number; _offset?: number };
+        Returns: Json;
+      };
+      global_search: { Args: { _q: string }; Returns: Json };
       has_role: {
         Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+          _role: Database["public"]["Enums"]["app_role"];
+          _user_id: string;
+        };
+        Returns: boolean;
+      };
       parcel_trends: {
-        Args: { _days?: number }
+        Args: { _days?: number };
         Returns: {
-          day: string
-          delivered: number
-          dispatched: number
-          returned: number
-        }[]
-      }
+          day: string;
+          delivered: number;
+          dispatched: number;
+          returned: number;
+        }[];
+      };
       search_parcels: {
         Args: {
-          _batch?: string
-          _courier?: string
-          _from?: string
-          _limit?: number
-          _offset?: number
-          _payment?: Database["public"]["Enums"]["payment_status"][]
-          _q?: string
-          _statuses?: Database["public"]["Enums"]["parcel_status"][]
-          _to?: string
-        }
-        Returns: Json
-      }
+          _batch?: string;
+          _courier?: string;
+          _from?: string;
+          _limit?: number;
+          _offset?: number;
+          _payment?: Database["public"]["Enums"]["payment_status"][];
+          _q?: string;
+          _statuses?: Database["public"]["Enums"]["parcel_status"][];
+          _to?: string;
+        };
+        Returns: Json;
+      };
       status_path: {
-        Args: { _status: Database["public"]["Enums"]["parcel_status"] }
-        Returns: Database["public"]["Enums"]["parcel_status"][]
-      }
-    }
+        Args: { _status: Database["public"]["Enums"]["parcel_status"] };
+        Returns: Database["public"]["Enums"]["parcel_status"][];
+      };
+    };
     Enums: {
       app_role:
-        | "super_admin"
-        | "operations_manager"
-        | "warehouse_staff"
-        | "accounts_staff"
-        | "viewer"
-      courier_status: "active" | "inactive"
+        "super_admin" | "operations_manager" | "warehouse_staff" | "accounts_staff" | "viewer";
+      courier_status: "active" | "inactive";
       parcel_status:
         | "pending"
         | "ready_for_dispatch"
@@ -415,131 +405,125 @@ export type Database = {
         | "return_received"
         | "return_missing"
         | "complaint_raised"
-        | "cancelled"
-      payment_status: "unpaid" | "partially_paid" | "paid" | "disputed"
-    }
+        | "cancelled";
+      payment_status: "unpaid" | "partially_paid" | "paid" | "disputed";
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   public: {
@@ -570,4 +554,4 @@ export const Constants = {
       payment_status: ["unpaid", "partially_paid", "paid", "disputed"],
     },
   },
-} as const
+} as const;

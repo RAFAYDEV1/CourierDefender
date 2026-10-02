@@ -6,7 +6,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function Page({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <motion.div {...pageEnter} className={cn("mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8 md:py-8", className)}>
+    <motion.div
+      {...pageEnter}
+      className={cn("mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8 md:py-8", className)}
+    >
       {children}
     </motion.div>
   );
@@ -31,15 +34,25 @@ export function PageHeader({
             {eyebrow}
           </div>
         )}
-        <h1 className="text-[22px] font-semibold leading-tight text-foreground md:text-2xl">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>}
+        <h1 className="text-[22px] font-semibold leading-tight text-foreground md:text-2xl">
+          {title}
+        </h1>
+        {description && (
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
+        )}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-export function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
+export function SectionTitle({
+  children,
+  aside,
+}: {
+  children: React.ReactNode;
+  aside?: React.ReactNode;
+}) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
       <h2 className="text-sm font-semibold text-foreground">{children}</h2>
@@ -123,7 +136,8 @@ export function Pager({
   return (
     <div className="flex items-center justify-between gap-3 border-t px-4 py-2.5 text-xs text-muted-foreground">
       <span>
-        <span className="num text-foreground">{from}</span>–<span className="num text-foreground">{to}</span> of{" "}
+        <span className="num text-foreground">{from}</span>–
+        <span className="num text-foreground">{to}</span> of{" "}
         <span className="num text-foreground">{total.toLocaleString()}</span>
       </span>
       <div className="flex items-center gap-1">
@@ -135,7 +149,8 @@ export function Pager({
           Previous
         </button>
         <span className="px-2">
-          Page <span className="num text-foreground">{page}</span> / <span className="num">{pages}</span>
+          Page <span className="num text-foreground">{page}</span> /{" "}
+          <span className="num">{pages}</span>
         </span>
         <button
           className="rounded-md border px-2.5 py-1 font-medium text-foreground hover:bg-accent disabled:opacity-40"

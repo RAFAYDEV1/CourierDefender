@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CouriersRouteImport } from './routes/couriers'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DispatchesIndexRouteImport } from './routes/dispatches/index'
+import { Route as DispatchesIdRouteImport } from './routes/dispatches/$id'
+import { Route as DispatchesNewRouteImport } from './routes/dispatches/new'
+import { Route as ParcelsIndexRouteImport } from './routes/parcels/index'
+import { Route as ParcelsIdRouteImport } from './routes/parcels/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CouriersRoute = CouriersRouteImport.update({
+  id: '/couriers',
+  path: '/couriers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DispatchesIndexRoute = DispatchesIndexRouteImport.update({
+  id: '/dispatches/',
+  path: '/dispatches/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DispatchesIdRoute = DispatchesIdRouteImport.update({
+  id: '/dispatches/$id',
+  path: '/dispatches/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DispatchesNewRoute = DispatchesNewRouteImport.update({
+  id: '/dispatches/new',
+  path: '/dispatches/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParcelsIndexRoute = ParcelsIndexRouteImport.update({
+  id: '/parcels/',
+  path: '/parcels/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParcelsIdRoute = ParcelsIdRouteImport.update({
+  id: '/parcels/$id',
+  path: '/parcels/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/couriers': typeof CouriersRoute
+  '/dashboard': typeof DashboardRoute
+  '/dispatches/$id': typeof DispatchesIdRoute
+  '/dispatches/new': typeof DispatchesNewRoute
+  '/parcels/$id': typeof ParcelsIdRoute
+  '/dispatches/': typeof DispatchesIndexRoute
+  '/parcels/': typeof ParcelsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/couriers': typeof CouriersRoute
+  '/dashboard': typeof DashboardRoute
+  '/dispatches/$id': typeof DispatchesIdRoute
+  '/dispatches/new': typeof DispatchesNewRoute
+  '/parcels/$id': typeof ParcelsIdRoute
+  '/dispatches': typeof DispatchesIndexRoute
+  '/parcels': typeof ParcelsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/couriers': typeof CouriersRoute
+  '/dashboard': typeof DashboardRoute
+  '/dispatches/$id': typeof DispatchesIdRoute
+  '/dispatches/new': typeof DispatchesNewRoute
+  '/parcels/$id': typeof ParcelsIdRoute
+  '/dispatches/': typeof DispatchesIndexRoute
+  '/parcels/': typeof ParcelsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/couriers'
+    | '/dashboard'
+    | '/dispatches/$id'
+    | '/dispatches/new'
+    | '/parcels/$id'
+    | '/dispatches/'
+    | '/parcels/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/couriers'
+    | '/dashboard'
+    | '/dispatches/$id'
+    | '/dispatches/new'
+    | '/parcels/$id'
+    | '/dispatches'
+    | '/parcels'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/couriers'
+    | '/dashboard'
+    | '/dispatches/$id'
+    | '/dispatches/new'
+    | '/parcels/$id'
+    | '/dispatches/'
+    | '/parcels/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  CouriersRoute: typeof CouriersRoute
+  DashboardRoute: typeof DashboardRoute
+  DispatchesIdRoute: typeof DispatchesIdRoute
+  DispatchesNewRoute: typeof DispatchesNewRoute
+  ParcelsIdRoute: typeof ParcelsIdRoute
+  DispatchesIndexRoute: typeof DispatchesIndexRoute
+  ParcelsIndexRoute: typeof ParcelsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/couriers': {
+      id: '/couriers'
+      path: '/couriers'
+      fullPath: '/couriers'
+      preLoaderRoute: typeof CouriersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dispatches/': {
+      id: '/dispatches/'
+      path: '/dispatches'
+      fullPath: '/dispatches/'
+      preLoaderRoute: typeof DispatchesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dispatches/$id': {
+      id: '/dispatches/$id'
+      path: '/dispatches/$id'
+      fullPath: '/dispatches/$id'
+      preLoaderRoute: typeof DispatchesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dispatches/new': {
+      id: '/dispatches/new'
+      path: '/dispatches/new'
+      fullPath: '/dispatches/new'
+      preLoaderRoute: typeof DispatchesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parcels/': {
+      id: '/parcels/'
+      path: '/parcels'
+      fullPath: '/parcels/'
+      preLoaderRoute: typeof ParcelsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parcels/$id': {
+      id: '/parcels/$id'
+      path: '/parcels/$id'
+      fullPath: '/parcels/$id'
+      preLoaderRoute: typeof ParcelsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  CouriersRoute: CouriersRoute,
+  DashboardRoute: DashboardRoute,
+  DispatchesIdRoute: DispatchesIdRoute,
+  DispatchesNewRoute: DispatchesNewRoute,
+  ParcelsIdRoute: ParcelsIdRoute,
+  DispatchesIndexRoute: DispatchesIndexRoute,
+  ParcelsIndexRoute: ParcelsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

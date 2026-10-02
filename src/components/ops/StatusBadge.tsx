@@ -38,7 +38,13 @@ export function ToneBadge({
   );
 }
 
-export function StatusBadge({ status, className }: { status: ParcelStatus; className?: string | undefined }) {
+export function StatusBadge({
+  status,
+  className,
+}: {
+  status: ParcelStatus;
+  className?: string | undefined;
+}) {
   const meta = PARCEL_STATUS_META[status];
   return (
     <AnimatePresence mode="wait" initial={false}>
