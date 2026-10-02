@@ -316,6 +316,14 @@ export type Database = {
     }
     Functions: {
       can_write: { Args: { _user_id: string }; Returns: boolean }
+      change_parcel_status: {
+        Args: {
+          _note?: string
+          _parcel: string
+          _to: Database["public"]["Enums"]["parcel_status"]
+        }
+        Returns: undefined
+      }
       courier_performance: {
         Args: { _from?: string; _to?: string }
         Returns: {
@@ -335,6 +343,15 @@ export type Database = {
           status: Database["public"]["Enums"]["courier_status"]
           total: number
         }[]
+      }
+      create_dispatch_batch: {
+        Args: {
+          _courier: string
+          _date?: string
+          _notes?: string
+          _parcels: string[]
+        }
+        Returns: string
       }
       dashboard_summary: { Args: never; Returns: Json }
       dispatch_batch_list: {
