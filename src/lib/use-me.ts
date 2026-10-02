@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getMe } from "./ops.functions";
 
@@ -12,12 +13,10 @@ export function useMe() {
 }
 
 export function useDebounced<T>(value: T, ms = 300) {
-  const [v, setV] = useStateSafe(value);
-  useEffectSafe(() => {
+  const [v, setV] = useState(value);
+  useEffect(() => {
     const t = setTimeout(() => setV(value), ms);
     return () => clearTimeout(t);
   }, [value, ms]);
   return v;
 }
-
-import { useEffect as useEffectSafe, useState as useStateSafe } from "react";
