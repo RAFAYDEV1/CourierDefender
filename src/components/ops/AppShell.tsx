@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -134,6 +135,12 @@ function UserBlock() {
   const { data: me } = useMe();
   const qc = useQueryClient();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (!data.session) navigate({ to: "/auth", replace: true });
+    });
+  }, [navigate]);
 
   const signOut = async () => {
     await qc.cancelQueries();

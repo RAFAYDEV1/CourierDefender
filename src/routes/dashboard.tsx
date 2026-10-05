@@ -31,6 +31,16 @@ import { formatPkr, formatNumber, formatDate } from "@/lib/format";
 import { useMe } from "@/lib/use-me";
 
 export const Route = createFileRoute("/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Dashboard — Parcelo" },
+      { name: "description", content: "Live overview of parcels, deliveries, returns and COD." },
+      { property: "og:title", content: "Dashboard — Parcelo" },
+      { property: "og:description", content: "Live overview of parcels, deliveries, returns and COD." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: DashboardPage,
 });
 

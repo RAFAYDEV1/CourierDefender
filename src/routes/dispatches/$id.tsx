@@ -19,6 +19,16 @@ import { formatPkr, formatDate, formatDateTime, formatNumber } from "@/lib/forma
 import { type ParcelStatus } from "@/lib/status";
 
 export const Route = createFileRoute("/dispatches/$id")({
+  head: () => ({
+    meta: [
+      { title: "Dispatch batch — Parcelo" },
+      { name: "description", content: "Dispatch batch details and parcels." },
+      { property: "og:title", content: "Dispatch batch — Parcelo" },
+      { property: "og:description", content: "Dispatch batch details and parcels." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: DispatchDetailPage,
 });
 

@@ -28,6 +28,16 @@ import { NEXT_STATUSES, PARCEL_STATUS_META, type ParcelStatus } from "@/lib/stat
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/parcels/$id")({
+  head: () => ({
+    meta: [
+      { title: "Parcel details — Parcelo" },
+      { name: "description", content: "Parcel details and status timeline." },
+      { property: "og:title", content: "Parcel details — Parcelo" },
+      { property: "og:description", content: "Parcel details and status timeline." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: ParcelDetailPage,
 });
 
