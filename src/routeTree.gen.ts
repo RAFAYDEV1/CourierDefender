@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CouriersRouteImport } from './routes/couriers'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as ReturnsRouteImport } from './routes/returns'
 import { Route as DispatchesIndexRouteImport } from './routes/dispatches/index'
 import { Route as DispatchesIdRouteImport } from './routes/dispatches/$id'
 import { Route as DispatchesNewRouteImport } from './routes/dispatches/new'
@@ -37,6 +38,11 @@ const CouriersRoute = CouriersRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReturnsRoute = ReturnsRouteImport.update({
+  id: '/returns',
+  path: '/returns',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DispatchesIndexRoute = DispatchesIndexRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/couriers': typeof CouriersRoute
   '/dashboard': typeof DashboardRoute
+  '/returns': typeof ReturnsRoute
   '/dispatches/$id': typeof DispatchesIdRoute
   '/dispatches/new': typeof DispatchesNewRoute
   '/parcels/$id': typeof ParcelsIdRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/couriers': typeof CouriersRoute
   '/dashboard': typeof DashboardRoute
+  '/returns': typeof ReturnsRoute
   '/dispatches/$id': typeof DispatchesIdRoute
   '/dispatches/new': typeof DispatchesNewRoute
   '/parcels/$id': typeof ParcelsIdRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/couriers': typeof CouriersRoute
   '/dashboard': typeof DashboardRoute
+  '/returns': typeof ReturnsRoute
   '/dispatches/$id': typeof DispatchesIdRoute
   '/dispatches/new': typeof DispatchesNewRoute
   '/parcels/$id': typeof ParcelsIdRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/couriers'
     | '/dashboard'
+    | '/returns'
     | '/dispatches/$id'
     | '/dispatches/new'
     | '/parcels/$id'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/couriers'
     | '/dashboard'
+    | '/returns'
     | '/dispatches/$id'
     | '/dispatches/new'
     | '/parcels/$id'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/couriers'
     | '/dashboard'
+    | '/returns'
     | '/dispatches/$id'
     | '/dispatches/new'
     | '/parcels/$id'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CouriersRoute: typeof CouriersRoute
   DashboardRoute: typeof DashboardRoute
+  ReturnsRoute: typeof ReturnsRoute
   DispatchesIdRoute: typeof DispatchesIdRoute
   DispatchesNewRoute: typeof DispatchesNewRoute
   ParcelsIdRoute: typeof ParcelsIdRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/returns': {
+      id: '/returns'
+      path: '/returns'
+      fullPath: '/returns'
+      preLoaderRoute: typeof ReturnsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dispatches/': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CouriersRoute: CouriersRoute,
   DashboardRoute: DashboardRoute,
+  ReturnsRoute: ReturnsRoute,
   DispatchesIdRoute: DispatchesIdRoute,
   DispatchesNewRoute: DispatchesNewRoute,
   ParcelsIdRoute: ParcelsIdRoute,
