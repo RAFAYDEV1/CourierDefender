@@ -20,6 +20,16 @@ import { useMe } from "@/lib/use-me";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/dispatches/new")({
+  head: () => ({
+    meta: [
+      { title: "New dispatch — Parcelo" },
+      { name: "description", content: "Create a new courier dispatch batch." },
+      { property: "og:title", content: "New dispatch — Parcelo" },
+      { property: "og:description", content: "Create a new courier dispatch batch." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: NewDispatchPage,
 });
 

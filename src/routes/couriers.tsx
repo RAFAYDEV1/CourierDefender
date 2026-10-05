@@ -25,6 +25,16 @@ import { useMe } from "@/lib/use-me";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/couriers")({
+  head: () => ({
+    meta: [
+      { title: "Couriers — Parcelo" },
+      { name: "description", content: "Manage courier companies and performance." },
+      { property: "og:title", content: "Couriers — Parcelo" },
+      { property: "og:description", content: "Manage courier companies and performance." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: CouriersPage,
 });
 

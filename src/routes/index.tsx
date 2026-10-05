@@ -4,6 +4,16 @@ import { Package, ArrowRight, Loader2, ShieldCheck, Truck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Parcelo — Courier Operations" },
+      { name: "description", content: "Track parcels, dispatches, deliveries and returns across couriers." },
+      { property: "og:title", content: "Parcelo — Courier Operations" },
+      { property: "og:description", content: "Track parcels, dispatches, deliveries and returns across couriers." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
@@ -71,7 +81,7 @@ function Index() {
         <div className="pt-6 border-t text-xs text-muted-foreground flex items-center justify-center gap-4">
           <span className="flex items-center gap-1.5">
             <ShieldCheck className="size-3.5 text-success" />
-            <span>Supabase Auth</span>
+            <span>Secure sign-in</span>
           </span>
           <span>·</span>
           <span>460 Demo Shipments</span>
