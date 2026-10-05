@@ -18,6 +18,7 @@ import { Route as DispatchesIdRouteImport } from './routes/dispatches/$id'
 import { Route as DispatchesNewRouteImport } from './routes/dispatches/new'
 import { Route as ParcelsIndexRouteImport } from './routes/parcels/index'
 import { Route as ParcelsIdRouteImport } from './routes/parcels/$id'
+import { Route as ReturnsIndexRouteImport } from './routes/returns/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +65,11 @@ const ParcelsIdRoute = ParcelsIdRouteImport.update({
   path: '/parcels/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReturnsIndexRoute = ReturnsIndexRouteImport.update({
+  id: '/returns/',
+  path: '/returns/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/parcels/$id': typeof ParcelsIdRoute
   '/dispatches/': typeof DispatchesIndexRoute
   '/parcels/': typeof ParcelsIndexRoute
+  '/returns/': typeof ReturnsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByTo {
   '/parcels/$id': typeof ParcelsIdRoute
   '/dispatches': typeof DispatchesIndexRoute
   '/parcels': typeof ParcelsIndexRoute
+  '/returns': typeof ReturnsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -98,6 +106,7 @@ export interface FileRoutesById {
   '/parcels/$id': typeof ParcelsIdRoute
   '/dispatches/': typeof DispatchesIndexRoute
   '/parcels/': typeof ParcelsIndexRoute
+  '/returns/': typeof ReturnsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -111,6 +120,7 @@ export interface FileRouteTypes {
     | '/parcels/$id'
     | '/dispatches/'
     | '/parcels/'
+    | '/returns/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -122,6 +132,7 @@ export interface FileRouteTypes {
     | '/parcels/$id'
     | '/dispatches'
     | '/parcels'
+    | '/returns'
   id:
     | '__root__'
     | '/'
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/parcels/$id'
     | '/dispatches/'
     | '/parcels/'
+    | '/returns/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -145,6 +157,7 @@ export interface RootRouteChildren {
   ParcelsIdRoute: typeof ParcelsIdRoute
   DispatchesIndexRoute: typeof DispatchesIndexRoute
   ParcelsIndexRoute: typeof ParcelsIndexRoute
+  ReturnsIndexRoute: typeof ReturnsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -212,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ParcelsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/returns/': {
+      id: '/returns/'
+      path: '/returns'
+      fullPath: '/returns/'
+      preLoaderRoute: typeof ReturnsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -225,6 +245,7 @@ const rootRouteChildren: RootRouteChildren = {
   ParcelsIdRoute: ParcelsIdRoute,
   DispatchesIndexRoute: DispatchesIndexRoute,
   ParcelsIndexRoute: ParcelsIndexRoute,
+  ReturnsIndexRoute: ReturnsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

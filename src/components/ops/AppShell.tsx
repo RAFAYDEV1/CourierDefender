@@ -36,7 +36,7 @@ const NAV = [
   {
     section: "Next phase",
     items: [
-      { label: "Returns & reconciliation", icon: Undo2 },
+      { to: "/returns", label: "Returns & reconciliation", icon: Undo2 },
       { label: "Courier payments", icon: Wallet },
       { label: "Complaints", icon: MessageSquareWarning },
       { label: "Reports", icon: FileBarChart },
