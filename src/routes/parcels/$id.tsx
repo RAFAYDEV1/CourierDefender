@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -17,9 +17,8 @@ import {
   ShieldCheck,
   Send,
   Loader2,
-  Undo2,
 } from "lucide-react";
-import { getParcel, changeParcelStatus, recordReturn } from "@/lib/ops.functions";
+import { getParcel, changeParcelStatus } from "@/lib/ops.functions";
 import { AppShell } from "@/components/ops/AppShell";
 import { Page, PageHeader, EmptyState, ErrorState, TableSkeleton } from "@/components/ops/Page";
 import { StatusBadge, PaymentBadge } from "@/components/ops/StatusBadge";
@@ -29,6 +28,16 @@ import { NEXT_STATUSES, PARCEL_STATUS_META, type ParcelStatus } from "@/lib/stat
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/parcels/$id")({
+  head: () => ({
+    meta: [
+      { title: "Parcel details — Parcelo" },
+      { name: "description", content: "Parcel details and status timeline." },
+      { property: "og:title", content: "Parcel details — Parcelo" },
+      { property: "og:description", content: "Parcel details and status timeline." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: ParcelDetailPage,
 });
 
@@ -41,14 +50,6 @@ function ParcelDetailPage() {
   const [selectedStatus, setSelectedStatus] = useState<ParcelStatus | "">("");
   const [statusNote, setStatusNote] = useState("");
   const [copied, setCopied] = useState(false);
-
-  // Return recording form state
-  const [returnDialogOpen, setReturnDialogOpen] = useState(false);
-  const [retCondition, setRetCondition] = useState<string>("unknown");
-  const [retAction, setRetAction] = useState<string>("pending");
-  const [retCodRecovered, setRetCodRecovered] = useState<string>("0");
-  const [retReason, setRetReason] = useState("");
-  const [retNotes, setRetNotes] = useState("");
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["parcel", id],
@@ -71,29 +72,6 @@ function ParcelDetailPage() {
     onError: (err: any) => {
       toast.error(err.message || "Failed to update parcel status");
     },
-  });
-
-  const returnMutation = useMutation({
-    mutationFn: () =>
-      recordReturn({
-        data: {
-          parcel_id: id,
-          reason: retReason.trim() || undefined,
-          condition: retCondition as any,
-          action: retAction as any,
-          cod_recovered: parseFloat(retCodRecovered) || 0,
-          ...(retNotes.trim() ? { notes: retNotes.trim() } : {}),
-        },
-      }),
-    onSuccess: () => {
-      toast.success("Return recorded successfully");
-      qc.invalidateQueries({ queryKey: ["parcel", id] });
-      qc.invalidateQueries({ queryKey: ["returns"] });
-      qc.invalidateQueries({ queryKey: ["reconciliation"] });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
-      setReturnDialogOpen(false);
-    },
-    onError: (err: any) => toast.error(err.message || "Failed to record return"),
   });
 
   const parcel = data?.parcel;
@@ -175,16 +153,6 @@ function ParcelDetailPage() {
               }
               actions={
                 <div className="flex items-center gap-2">
-                  {me?.canWrite &&
-                    ["returned", "return_in_transit", "delivery_failed"].includes(parcel.status) && (
-                      <button
-                        onClick={() => setReturnDialogOpen(true)}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-warning/40 bg-warning-soft px-3 py-1.5 text-xs font-medium text-warning hover:bg-warning/20 transition-colors"
-                      >
-                        <Undo2 className="size-3.5" />
-                        <span>Record Return</span>
-                      </button>
-                    )}
                   {me?.canWrite ? (
                     nextAllowed.length > 0 ? (
                       <button
@@ -579,82 +547,6 @@ function ParcelDetailPage() {
                             <span>Confirm Status Change</span>
                           </>
                         )}
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            )}
-
-            {/* Record Return Dialog */}
-            {returnDialogOpen && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 backdrop-blur-xs p-4">
-                <div className="w-full max-w-md rounded-lg border bg-surface p-5 shadow-raised">
-                  <div className="mb-4">
-                    <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
-                      <Undo2 className="size-4 text-warning" /> Record Return
-                    </h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Log condition and COD recovery for{" "}
-                      <span className="font-mono font-semibold">{parcel.parcel_no}</span>
-                    </p>
-                  </div>
-                  <form
-                    onSubmit={(e) => { e.preventDefault(); returnMutation.mutate(); }}
-                    className="space-y-3"
-                  >
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-medium text-foreground mb-1.5">Return Condition</label>
-                        <select value={retCondition} onChange={(e) => setRetCondition(e.target.value)}
-                          className="h-9 w-full rounded-md border bg-surface px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                          {(["resaleable","damaged","missing_items","refused","unknown"] as const).map((c) => (
-                            <option key={c} value={c}>{{ resaleable:"Resaleable", damaged:"Damaged", missing_items:"Missing items", refused:"Refused", unknown:"Unknown" }[c]}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-foreground mb-1.5">Action Taken</label>
-                        <select value={retAction} onChange={(e) => setRetAction(e.target.value)}
-                          className="h-9 w-full rounded-md border bg-surface px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                          {(["restock","discard","reship","pending"] as const).map((a) => (
-                            <option key={a} value={a}>{{ restock:"Restock", discard:"Discard", reship:"Re-ship", pending:"Pending" }[a]}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-foreground mb-1.5">
-                        COD Recovered <span className="text-muted-foreground">(Original: {formatPkr(parcel.cod_amount)})</span>
-                      </label>
-                      <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">Rs.</span>
-                        <input type="number" min={0} max={parcel.cod_amount} step="0.01"
-                          value={retCodRecovered}
-                          onChange={(e) => setRetCodRecovered(e.target.value)}
-                          className="h-9 w-full rounded-md border bg-surface pl-9 pr-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-foreground mb-1.5">Return Reason (optional)</label>
-                      <input type="text" value={retReason} onChange={(e) => setRetReason(e.target.value)}
-                        placeholder="e.g. Customer refused delivery"
-                        className="h-9 w-full rounded-md border bg-surface px-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-foreground mb-1.5">Notes (optional)</label>
-                      <textarea rows={2} value={retNotes} onChange={(e) => setRetNotes(e.target.value)}
-                        placeholder="Additional notes…"
-                        className="w-full rounded-md border bg-surface p-2.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-                    </div>
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t">
-                      <button type="button" onClick={() => setReturnDialogOpen(false)}
-                        className="rounded-md border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent">Cancel</button>
-                      <button type="submit" disabled={returnMutation.isPending}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-warning px-3 py-1.5 text-xs font-medium text-warning-foreground hover:bg-warning/90 disabled:opacity-50 shadow-xs">
-                        {returnMutation.isPending
-                          ? <><Loader2 className="size-3.5 animate-spin" /><span>Recording...</span></>
-                          : <><Check className="size-3.5" /><span>Record Return</span></>}
                       </button>
                     </div>
                   </form>

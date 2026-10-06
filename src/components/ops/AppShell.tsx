@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -31,12 +32,12 @@ const NAV = [
       { to: "/parcels", label: "Parcels & tracking", icon: Package },
       { to: "/dispatches", label: "Dispatches", icon: Truck },
       { to: "/couriers", label: "Couriers", icon: Building2 },
+      { to: "/returns", label: "Returns & reconciliation", icon: Undo2 },
     ],
   },
   {
     section: "Next phase",
     items: [
-      { to: "/returns", label: "Returns & reconciliation", icon: Undo2 },
       { label: "Courier payments", icon: Wallet },
       { label: "Complaints", icon: MessageSquareWarning },
       { label: "Reports", icon: FileBarChart },
@@ -134,6 +135,12 @@ function UserBlock() {
   const { data: me } = useMe();
   const qc = useQueryClient();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (!data.session) navigate({ to: "/auth", replace: true });
+    });
+  }, [navigate]);
 
   const signOut = async () => {
     await qc.cancelQueries();

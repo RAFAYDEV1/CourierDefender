@@ -7,6 +7,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Sign in — Parcelo" },
+      { name: "description", content: "Sign in to Parcelo courier operations." },
+      { property: "og:title", content: "Sign in — Parcelo" },
+      { property: "og:description", content: "Sign in to Parcelo courier operations." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: AuthPage,
 });
 
@@ -102,8 +112,8 @@ function AuthPage() {
         ) {
           setErrorMsg(
             "Supabase's breach-protection is blocking this password. " +
-              "Either disable \"Leaked password protection\" in Supabase → Authentication → Sign In/Up, " +
-              "or use a more unique password (e.g. Parcelo@2026!).",
+            "Either disable \"Leaked password protection\" in Supabase → Authentication → Sign In/Up, " +
+            "or use a more unique password (e.g. Parcelo@2026!).",
           );
         } else {
           setErrorMsg(error.message);
@@ -132,7 +142,7 @@ function AuthPage() {
   };
 
   const fillSuperAdmin = () => {
-    setEmail("superadmin@mybusiness.com");
+    setEmail("raffayali67@gmail.com");
     setPassword("Parcelo@Sup3r2026!");
     setFullName("Super Admin");
     setErrorMsg(null);
@@ -142,7 +152,7 @@ function AuthPage() {
   };
 
   const fillViewer = () => {
-    setEmail("viewer@mybusiness.com");
+    setEmail("viewer@gmail.com");
     setPassword("Parcelo@View3r2026!");
     setFullName("Operations Viewer");
     setErrorMsg(null);
@@ -242,11 +252,10 @@ function AuthPage() {
                 setTab("signin");
                 setErrorMsg(null);
               }}
-              className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-all ${
-                tab === "signin"
-                  ? "bg-surface text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-all ${tab === "signin"
+                ? "bg-surface text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+                }`}
             >
               Sign In
             </button>
@@ -256,11 +265,10 @@ function AuthPage() {
                 setTab("signup");
                 setErrorMsg(null);
               }}
-              className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-all ${
-                tab === "signup"
-                  ? "bg-surface text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-all ${tab === "signup"
+                ? "bg-surface text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+                }`}
             >
               Create Account
             </button>

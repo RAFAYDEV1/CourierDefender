@@ -31,6 +31,16 @@ import { PARCEL_STATUS_META, type ParcelStatus, type PaymentStatus } from "@/lib
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/parcels/")({
+  head: () => ({
+    meta: [
+      { title: "Parcels — Parcelo" },
+      { name: "description", content: "Search and track all parcels." },
+      { property: "og:title", content: "Parcels — Parcelo" },
+      { property: "og:description", content: "Search and track all parcels." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: ParcelsPage,
 });
 
