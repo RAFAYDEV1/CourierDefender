@@ -14,6 +14,74 @@ export type Database = {
   }
   public: {
     Tables: {
+      courier_settlements: {
+        Row: {
+          adjustment: number
+          amount_received: number
+          cod_collected: number
+          courier_id: string
+          created_at: string
+          created_by: string | null
+          deductions: number
+          delivery_fees: number
+          id: string
+          net_amount: number
+          notes: string | null
+          parcel_count: number
+          period_to: string
+          return_fees: number
+          settlement_no: string
+          status: Database["public"]["Enums"]["payment_status"]
+          updated_at: string
+        }
+        Insert: {
+          adjustment?: number
+          amount_received?: number
+          cod_collected?: number
+          courier_id: string
+          created_at?: string
+          created_by?: string | null
+          deductions?: number
+          delivery_fees?: number
+          id?: string
+          net_amount?: number
+          notes?: string | null
+          parcel_count?: number
+          period_to: string
+          return_fees?: number
+          settlement_no: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+        }
+        Update: {
+          adjustment?: number
+          amount_received?: number
+          cod_collected?: number
+          courier_id?: string
+          created_at?: string
+          created_by?: string | null
+          deductions?: number
+          delivery_fees?: number
+          id?: string
+          net_amount?: number
+          notes?: string | null
+          parcel_count?: number
+          period_to?: string
+          return_fees?: number
+          settlement_no?: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courier_settlements_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       couriers: {
         Row: {
           address: string | null
@@ -26,6 +94,10 @@ export type Database = {
           notes: string | null
           payment_terms: string | null
           phone: string | null
+<<<<<<< HEAD
+=======
+          return_fee: number
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
           status: Database["public"]["Enums"]["courier_status"]
           updated_at: string
         }
@@ -40,6 +112,10 @@ export type Database = {
           notes?: string | null
           payment_terms?: string | null
           phone?: string | null
+<<<<<<< HEAD
+=======
+          return_fee?: number
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
           status?: Database["public"]["Enums"]["courier_status"]
           updated_at?: string
         }
@@ -54,6 +130,10 @@ export type Database = {
           notes?: string | null
           payment_terms?: string | null
           phone?: string | null
+<<<<<<< HEAD
+=======
+          return_fee?: number
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
           status?: Database["public"]["Enums"]["courier_status"]
           updated_at?: string
         }
@@ -195,6 +275,10 @@ export type Database = {
           payment_status: Database["public"]["Enums"]["payment_status"]
           return_received_at: string | null
           returned_at: string | null
+<<<<<<< HEAD
+=======
+          settlement_id: string | null
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
           status: Database["public"]["Enums"]["parcel_status"]
           tracking_number: string | null
           updated_at: string
@@ -217,6 +301,10 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"]
           return_received_at?: string | null
           returned_at?: string | null
+<<<<<<< HEAD
+=======
+          settlement_id?: string | null
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
           status?: Database["public"]["Enums"]["parcel_status"]
           tracking_number?: string | null
           updated_at?: string
@@ -239,6 +327,10 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"]
           return_received_at?: string | null
           returned_at?: string | null
+<<<<<<< HEAD
+=======
+          settlement_id?: string | null
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
           status?: Database["public"]["Enums"]["parcel_status"]
           tracking_number?: string | null
           updated_at?: string
@@ -266,6 +358,16 @@ export type Database = {
             referencedRelation: "orders"
             referencedColumns: ["id"]
           },
+<<<<<<< HEAD
+=======
+          {
+            foreignKeyName: "parcels_settlement_id_fkey"
+            columns: ["settlement_id"]
+            isOneToOne: false
+            referencedRelation: "courier_settlements"
+            referencedColumns: ["id"]
+          },
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
         ]
       }
       profiles: {
@@ -289,6 +391,53 @@ export type Database = {
         }
         Relationships: []
       }
+<<<<<<< HEAD
+=======
+      settlement_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          id: string
+          method: string | null
+          paid_on: string
+          reference: string | null
+          settlement_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          id?: string
+          method?: string | null
+          paid_on?: string
+          reference?: string | null
+          settlement_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          id?: string
+          method?: string | null
+          paid_on?: string
+          reference?: string | null
+          settlement_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "settlement_payments_settlement_id_fkey"
+            columns: ["settlement_id"]
+            isOneToOne: false
+            referencedRelation: "courier_settlements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
       user_roles: {
         Row: {
           created_at: string
@@ -315,6 +464,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+<<<<<<< HEAD
+=======
+      can_finance: { Args: { _user_id: string }; Returns: boolean }
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
       can_write: { Args: { _user_id: string }; Returns: boolean }
       change_parcel_status: {
         Args: {
@@ -324,9 +477,34 @@ export type Database = {
         }
         Returns: undefined
       }
+<<<<<<< HEAD
       courier_performance: {
         Args: { _from?: string; _to?: string }
         Returns: {
+=======
+      courier_payables: {
+        Args: never
+        Returns: {
+          cod_collected: number
+          code: string
+          courier_id: string
+          deductions: number
+          delivered_count: number
+          delivery_fees: number
+          missing_count: number
+          name: string
+          net_payable: number
+          open_settlements: number
+          return_count: number
+          return_fee: number
+          return_fees: number
+          settled_outstanding: number
+        }[]
+      }
+      courier_performance: {
+        Args: { _from?: string; _to?: string }
+        Returns: {
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
           avg_delivery_days: number
           charges: number
           cod_delivered: number
@@ -353,6 +531,18 @@ export type Database = {
         }
         Returns: string
       }
+<<<<<<< HEAD
+=======
+      create_settlement: {
+        Args: {
+          _adjustment?: number
+          _courier: string
+          _notes?: string
+          _to: string
+        }
+        Returns: string
+      }
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
       dashboard_summary: { Args: never; Returns: Json }
       dispatch_batch_list: {
         Args: { _courier?: string; _limit?: number; _offset?: number }
@@ -375,6 +565,19 @@ export type Database = {
           returned: number
         }[]
       }
+<<<<<<< HEAD
+=======
+      record_settlement_payment: {
+        Args: {
+          _amount: number
+          _date: string
+          _method?: string
+          _reference?: string
+          _settlement: string
+        }
+        Returns: undefined
+      }
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
       search_parcels: {
         Args: {
           _batch?: string
@@ -389,6 +592,13 @@ export type Database = {
         }
         Returns: Json
       }
+<<<<<<< HEAD
+=======
+      set_settlement_disputed: {
+        Args: { _note: string; _settlement: string }
+        Returns: undefined
+      }
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
       status_path: {
         Args: { _status: Database["public"]["Enums"]["parcel_status"] }
         Returns: Database["public"]["Enums"]["parcel_status"][]

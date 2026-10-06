@@ -33,6 +33,9 @@ export const getMe = createServerFn({ method: "GET" })
       email: profile?.email ?? "",
       roles: roleList,
       canWrite,
+      canFinance: roleList.some((r) =>
+        ["super_admin", "operations_manager", "accounts_staff"].includes(r),
+      ),
     };
   });
 

@@ -19,6 +19,8 @@ import { Route as DispatchesIdRouteImport } from './routes/dispatches/$id'
 import { Route as DispatchesNewRouteImport } from './routes/dispatches/new'
 import { Route as ParcelsIndexRouteImport } from './routes/parcels/index'
 import { Route as ParcelsIdRouteImport } from './routes/parcels/$id'
+import { Route as PaymentsIndexRouteImport } from './routes/payments/index'
+import { Route as PaymentsIdRouteImport } from './routes/payments/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +72,16 @@ const ParcelsIdRoute = ParcelsIdRouteImport.update({
   path: '/parcels/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentsIndexRoute = PaymentsIndexRouteImport.update({
+  id: '/payments/',
+  path: '/payments/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentsIdRoute = PaymentsIdRouteImport.update({
+  id: '/payments/$id',
+  path: '/payments/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -80,8 +92,10 @@ export interface FileRoutesByFullPath {
   '/dispatches/$id': typeof DispatchesIdRoute
   '/dispatches/new': typeof DispatchesNewRoute
   '/parcels/$id': typeof ParcelsIdRoute
+  '/payments/$id': typeof PaymentsIdRoute
   '/dispatches/': typeof DispatchesIndexRoute
   '/parcels/': typeof ParcelsIndexRoute
+  '/payments/': typeof PaymentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -92,8 +106,10 @@ export interface FileRoutesByTo {
   '/dispatches/$id': typeof DispatchesIdRoute
   '/dispatches/new': typeof DispatchesNewRoute
   '/parcels/$id': typeof ParcelsIdRoute
+  '/payments/$id': typeof PaymentsIdRoute
   '/dispatches': typeof DispatchesIndexRoute
   '/parcels': typeof ParcelsIndexRoute
+  '/payments': typeof PaymentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -105,8 +121,10 @@ export interface FileRoutesById {
   '/dispatches/$id': typeof DispatchesIdRoute
   '/dispatches/new': typeof DispatchesNewRoute
   '/parcels/$id': typeof ParcelsIdRoute
+  '/payments/$id': typeof PaymentsIdRoute
   '/dispatches/': typeof DispatchesIndexRoute
   '/parcels/': typeof ParcelsIndexRoute
+  '/payments/': typeof PaymentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -119,8 +137,10 @@ export interface FileRouteTypes {
     | '/dispatches/$id'
     | '/dispatches/new'
     | '/parcels/$id'
+    | '/payments/$id'
     | '/dispatches/'
     | '/parcels/'
+    | '/payments/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -131,8 +151,10 @@ export interface FileRouteTypes {
     | '/dispatches/$id'
     | '/dispatches/new'
     | '/parcels/$id'
+    | '/payments/$id'
     | '/dispatches'
     | '/parcels'
+    | '/payments'
   id:
     | '__root__'
     | '/'
@@ -143,8 +165,10 @@ export interface FileRouteTypes {
     | '/dispatches/$id'
     | '/dispatches/new'
     | '/parcels/$id'
+    | '/payments/$id'
     | '/dispatches/'
     | '/parcels/'
+    | '/payments/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -156,8 +180,10 @@ export interface RootRouteChildren {
   DispatchesIdRoute: typeof DispatchesIdRoute
   DispatchesNewRoute: typeof DispatchesNewRoute
   ParcelsIdRoute: typeof ParcelsIdRoute
+  PaymentsIdRoute: typeof PaymentsIdRoute
   DispatchesIndexRoute: typeof DispatchesIndexRoute
   ParcelsIndexRoute: typeof ParcelsIndexRoute
+  PaymentsIndexRoute: typeof PaymentsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +258,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ParcelsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payments/': {
+      id: '/payments/'
+      path: '/payments'
+      fullPath: '/payments/'
+      preLoaderRoute: typeof PaymentsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payments/$id': {
+      id: '/payments/$id'
+      path: '/payments/$id'
+      fullPath: '/payments/$id'
+      preLoaderRoute: typeof PaymentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -244,8 +284,10 @@ const rootRouteChildren: RootRouteChildren = {
   DispatchesIdRoute: DispatchesIdRoute,
   DispatchesNewRoute: DispatchesNewRoute,
   ParcelsIdRoute: ParcelsIdRoute,
+  PaymentsIdRoute: PaymentsIdRoute,
   DispatchesIndexRoute: DispatchesIndexRoute,
   ParcelsIndexRoute: ParcelsIndexRoute,
+  PaymentsIndexRoute: PaymentsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -33,12 +33,19 @@ const NAV = [
       { to: "/dispatches", label: "Dispatches", icon: Truck },
       { to: "/couriers", label: "Couriers", icon: Building2 },
       { to: "/returns", label: "Returns & reconciliation", icon: Undo2 },
+<<<<<<< HEAD
+=======
+      { to: "/payments", label: "Courier payments", icon: Wallet },
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
     ],
   },
   {
     section: "Next phase",
     items: [
+<<<<<<< HEAD
       { label: "Courier payments", icon: Wallet },
+=======
+>>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
       { label: "Complaints", icon: MessageSquareWarning },
       { label: "Reports", icon: FileBarChart },
     ],
