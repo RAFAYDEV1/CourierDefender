@@ -36,6 +36,13 @@
       "when": 1790917727944,
       "tag": "0004_transactional_lifecycle_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791260369792,
+      "tag": "0005_courier_payments_module",
+      "breakpoints": true
     }
   ]
 }
