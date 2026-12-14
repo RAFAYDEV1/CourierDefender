@@ -17,6 +17,7 @@ import {
   LogOut,
   ShieldCheck,
   Plus,
+  Users,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/use-me";
@@ -33,22 +34,14 @@ const NAV = [
       { to: "/dispatches", label: "Dispatches", icon: Truck },
       { to: "/couriers", label: "Couriers", icon: Building2 },
       { to: "/returns", label: "Returns & reconciliation", icon: Undo2 },
-<<<<<<< HEAD
-=======
-      { to: "/payments", label: "Courier payments", icon: Wallet },
->>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
+      { to: "/payments", label: "Courier payments", icon: Wallet, need: "finance" },
+      { to: "/complaints", label: "Complaints", icon: MessageSquareWarning },
+      { to: "/reports", label: "Reports", icon: FileBarChart },
     ],
   },
   {
-    section: "Next phase",
-    items: [
-<<<<<<< HEAD
-      { label: "Courier payments", icon: Wallet },
-=======
->>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
-      { label: "Complaints", icon: MessageSquareWarning },
-      { label: "Reports", icon: FileBarChart },
-    ],
+    section: "Administration",
+    items: [{ to: "/users", label: "Users & roles", icon: Users, need: "admin" }],
   },
 ] as const;
 
@@ -72,10 +65,13 @@ function Brand() {
 }
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
+  const { data: me } = useMe();
+  const allowed = (need?: string) =>
+    !need || (need === "finance" ? !!me?.canFinance : !!me?.roles.includes("super_admin"));
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <nav className="flex-1 space-y-5 px-3 py-3 overflow-y-auto" aria-label="Main navigation">
-      {NAV.map((group) => (
+      {NAV.map((group) => ({ ...group, items: group.items.filter((i) => allowed("need" in i ? i.need : undefined)) })).filter((g) => g.items.length).map((group) => (
         <div key={group.section}>
           <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-sidebar-foreground/45">
             {group.section}
@@ -83,22 +79,6 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           <ul className="space-y-0.5">
             {group.items.map((item) => {
               const Icon = item.icon;
-              if (!("to" in item)) {
-                return (
-                  <li key={item.label}>
-                    <span
-                      aria-disabled
-                      className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] text-sidebar-foreground/40 cursor-not-allowed select-none"
-                    >
-                      <Icon className="size-4" aria-hidden />
-                      <span className="flex-1">{item.label}</span>
-                      <span className="rounded border border-sidebar-border/60 px-1 py-0.2 text-[9px] uppercase tracking-wider text-sidebar-foreground/40">
-                        Soon
-                      </span>
-                    </span>
-                  </li>
-                );
-              }
               const active = pathname === item.to || pathname.startsWith(item.to + "/");
               return (
                 <li key={item.to} className="relative">
@@ -173,7 +153,7 @@ function UserBlock() {
             {role === "super_admin" && (
               <ShieldCheck className="size-3 text-sidebar-primary inline" />
             )}
-            <span>{role ? (ROLE_META[role]?.label ?? role) : "Loading role"}</span>
+            <span>{role ? (ROLE_META[role]?.label ?? role) : "No role assigned"}</span>
           </div>
         </div>
         <button

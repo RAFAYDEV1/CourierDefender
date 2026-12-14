@@ -24,6 +24,7 @@ import { Page, PageHeader, EmptyState, ErrorState, TableSkeleton } from "@/compo
 import { StatusBadge, PaymentBadge } from "@/components/ops/StatusBadge";
 import { formatPkr, formatDate, formatDateTime } from "@/lib/format";
 import { useMe } from "@/lib/use-me";
+import { ParcelExtras } from "@/components/ops/ParcelExtras";
 import { NEXT_STATUSES, PARCEL_STATUS_META, type ParcelStatus } from "@/lib/status";
 import { toast } from "sonner";
 
@@ -153,6 +154,15 @@ function ParcelDetailPage() {
               }
               actions={
                 <div className="flex items-center gap-2">
+                  {me?.canWrite && ["pending", "ready_for_dispatch"].includes(parcel.status) && (
+                    <Link
+                      to="/parcels/edit/$id"
+                      params={{ id }}
+                      className="inline-flex items-center gap-1.5 rounded-md border bg-surface px-3 py-1.5 text-xs font-medium hover:bg-accent"
+                    >
+                      <span>Edit details</span>
+                    </Link>
+                  )}
                   {me?.canWrite ? (
                     nextAllowed.length > 0 ? (
                       <button
@@ -178,6 +188,8 @@ function ParcelDetailPage() {
                 </div>
               }
             />
+
+            <ParcelExtras id={id} tracking={parcel.tracking_number} canWrite={!!me?.canWrite} />
 
             {/* Main Details Grid */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

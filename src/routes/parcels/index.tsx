@@ -13,8 +13,9 @@ import {
   Calendar,
   CreditCard,
   Plus,
+  Download,
 } from "lucide-react";
-import { listParcels, listCouriers, type ParcelFilters } from "@/lib/ops.functions";
+import { listParcels, listCouriers, exportParcelsCsv, type ParcelFilters } from "@/lib/ops.functions";
 import { AppShell } from "@/components/ops/AppShell";
 import {
   Page,
@@ -101,6 +102,21 @@ function ParcelsPage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const exportCsv = async () => {
+    try {
+      const { page: _p, pageSize: _s, ...f } = queryFilters;
+      const csv = await exportParcelsCsv({ data: f });
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `parcels-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Export failed");
+    }
+  };
+
   const resetFilters = () => {
     setSearch("");
     setQuickFilter("all");
@@ -121,15 +137,33 @@ function ParcelsPage() {
           title="Parcels & Tracking"
           description="Real-time multi-carrier shipment monitoring, status updates, and lifecycle tracking"
           actions={
-            me?.canWrite && (
-              <Link
-                to="/dispatches/new"
-                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs"
+            <div className="flex gap-2">
+              <button
+                onClick={exportCsv}
+                className="inline-flex items-center gap-1.5 rounded-md border bg-surface px-3 py-1.5 text-xs font-medium hover:bg-accent"
               >
-                <Plus className="size-3.5" />
-                <span>Create Dispatch</span>
-              </Link>
-            )
+                <Download className="size-3.5" />
+                <span>Export CSV</span>
+              </button>
+              {me?.canWrite && (
+                <>
+                  <Link
+                    to="/parcels/new"
+                    className="inline-flex items-center gap-1.5 rounded-md border bg-surface px-3 py-1.5 text-xs font-medium hover:bg-accent"
+                  >
+                    <Plus className="size-3.5" />
+                    <span>New Parcel</span>
+                  </Link>
+                  <Link
+                    to="/dispatches/new"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs"
+                  >
+                    <Plus className="size-3.5" />
+                    <span>Create Dispatch</span>
+                  </Link>
+                </>
+              )}
+            </div>
           }
         />
 

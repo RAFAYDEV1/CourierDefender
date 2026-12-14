@@ -1,24 +1,17 @@
-# Pixel Perfect Replica
+# Parcelo — courier operations
 
-Implement exactly the screenshot and nothing else
+COD parcel tracking, dispatch batches, returns, courier settlements, complaints and reports.
+Stack: TanStack Start, React 19, Vite, Tailwind, Supabase (Postgres + Auth + RLS).
 
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7adda86d-ed3c-4ef5-bed1-e18c32241ecf).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
+## Run
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
 npm i
 npm run dev
 ```
+Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and the `VITE_SUPABASE_*` twins in `.env`.
+
+## Database
+Apply `drizzle/new_project_setup.sql` (all migrations, 0000-0009, in order) in the Supabase SQL editor of a fresh project.
+Later migrations live in `drizzle/migrations/`. Dev-only test users: `drizzle/seed/test_users.sql` (git-ignored).
+
+See `PROJECT_SUMMARY.md` for known security issues.

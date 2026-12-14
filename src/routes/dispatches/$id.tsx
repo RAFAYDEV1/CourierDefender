@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useMe } from "@/lib/use-me";
 import {
   ArrowLeft,
   Truck,
@@ -11,7 +13,7 @@ import {
   AlertCircle,
   FileText,
 } from "lucide-react";
-import { getDispatch, listParcels } from "@/lib/ops.functions";
+import { getDispatch, listParcels, closeDispatch } from "@/lib/ops.functions";
 import { AppShell } from "@/components/ops/AppShell";
 import { Page, PageHeader, EmptyState, ErrorState, TableSkeleton } from "@/components/ops/Page";
 import { StatusBadge, PaymentBadge } from "@/components/ops/StatusBadge";
@@ -34,6 +36,17 @@ export const Route = createFileRoute("/dispatches/$id")({
 
 function DispatchDetailPage() {
   const { id } = useParams({ from: "/dispatches/$id" });
+  const qc = useQueryClient();
+  const { data: me } = useMe();
+  const close = useMutation({
+    mutationFn: () => closeDispatch({ data: { id } }),
+    onSuccess: () => {
+      toast.success("Batch closed");
+      qc.invalidateQueries({ queryKey: ["dispatch", id] });
+      qc.invalidateQueries({ queryKey: ["dispatches"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   const {
     data: batch,
@@ -121,6 +134,16 @@ function DispatchDetailPage() {
                 </span>
               }
               actions={
+                <div className="flex gap-2 print:hidden">
+                {me?.canWrite && batch.status === "open" && (
+                  <button
+                    disabled={close.isPending}
+                    onClick={() => confirm("Close this batch? This cannot be reopened.") && close.mutate()}
+                    className="inline-flex items-center gap-1.5 rounded-md border bg-surface px-3 py-1.5 text-xs font-medium hover:bg-accent disabled:opacity-50"
+                  >
+                    <span>Close batch</span>
+                  </button>
+                )}
                 <button
                   onClick={handlePrint}
                   className="print:hidden inline-flex items-center gap-1.5 rounded-md border bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent transition-colors shadow-xs"
@@ -128,6 +151,7 @@ function DispatchDetailPage() {
                   <Printer className="size-3.5" />
                   <span>Print Manifest</span>
                 </button>
+                </div>
               }
             />
 

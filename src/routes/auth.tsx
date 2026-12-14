@@ -122,11 +122,8 @@ function AuthPage() {
       }
 
       if (data.session) {
-        const isSuperAdmin = email.trim().toLowerCase() === "superadmin@mybusiness.com";
         toast.success("Account created successfully!", {
-          description: isSuperAdmin
-            ? "Assigned role: Super Admin (Full permissions)"
-            : "Assigned role: Viewer (Read-only access)",
+          description: "An administrator must assign your role before you can see any data.",
         });
         await qc.invalidateQueries();
         navigate({ to: "/dashboard", replace: true });
@@ -139,24 +136,6 @@ function AuthPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillSuperAdmin = () => {
-    setEmail("raffayali67@gmail.com");
-    setPassword("Parcelo@Sup3r2026!");
-    setFullName("Super Admin");
-    setErrorMsg(null);
-    toast.info("Prefilled Super Admin credentials", {
-      description: "Click 'Sign In' or switch to 'Create Account' if not registered yet.",
-    });
-  };
-
-  const fillViewer = () => {
-    setEmail("viewer@gmail.com");
-    setPassword("Parcelo@View3r2026!");
-    setFullName("Operations Viewer");
-    setErrorMsg(null);
-    toast.info("Prefilled Viewer credentials");
   };
 
   return (
@@ -309,7 +288,7 @@ function AuthPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="superadmin@mybusiness.com"
+                placeholder="you@company.com"
                 className="h-9 w-full rounded-md border bg-surface px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
@@ -335,10 +314,7 @@ function AuthPage() {
                   <span>Role Assignment Note</span>
                 </div>
                 <p>
-                  Signing up as{" "}
-                  <strong className="text-foreground">superadmin@mybusiness.com</strong>{" "}
-                  automatically grants <strong className="text-foreground">Super Admin</strong>{" "}
-                  privileges. Other addresses begin with read-only Viewer access.
+                  New accounts have no access until a super admin assigns a role.
                 </p>
               </div>
             )}
@@ -364,34 +340,6 @@ function AuthPage() {
             </button>
           </form>
 
-          {/* Quick Demo Pre-fills */}
-          <div className="mt-8 border-t pt-5">
-            <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Demo Test Shortcuts
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={fillSuperAdmin}
-                className="flex flex-col items-start rounded-md border bg-surface p-2 text-left hover:bg-accent transition-colors"
-              >
-                <span className="text-xs font-semibold text-foreground">Super Admin</span>
-                <span className="text-[10px] text-muted-foreground truncate w-full">
-                  superadmin@...
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={fillViewer}
-                className="flex flex-col items-start rounded-md border bg-surface p-2 text-left hover:bg-accent transition-colors"
-              >
-                <span className="text-xs font-semibold text-foreground">Viewer (Read-only)</span>
-                <span className="text-[10px] text-muted-foreground truncate w-full">
-                  viewer@...
-                </span>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

@@ -1,17 +1,26 @@
 -- ============ ENUMS ============
-create type public.app_role as enum ('super_admin','operations_manager','warehouse_staff','accounts_staff','viewer');
+DO $$ BEGIN
+  create type public.app_role as enum ('super_admin','operations_manager','warehouse_staff','accounts_staff','viewer');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
 
-create type public.parcel_status as enum (
-  'pending','ready_for_dispatch','dispatched','in_transit','out_for_delivery',
-  'delivered','delivery_failed','returned','return_in_transit','return_received',
-  'return_missing','complaint_raised','cancelled'
-);
+DO $$ BEGIN
+  create type public.parcel_status as enum (
+    'pending','ready_for_dispatch','dispatched','in_transit','out_for_delivery',
+    'delivered','delivery_failed','returned','return_in_transit','return_received',
+    'return_missing','complaint_raised','cancelled'
+  );
+EXCEPTION WHEN duplicate_object THEN null; END $$;
 
-create type public.courier_status as enum ('active','inactive');
-create type public.payment_status as enum ('unpaid','partially_paid','paid','disputed');
+DO $$ BEGIN
+  create type public.courier_status as enum ('active','inactive');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+
+DO $$ BEGIN
+  create type public.payment_status as enum ('unpaid','partially_paid','paid','disputed');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
 
 -- ============ PROFILES ============
-create table public.profiles (
+create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text,
   email text,
@@ -24,7 +33,7 @@ create policy "Staff can read profiles" on public.profiles for select to authent
 create policy "Users update own profile" on public.profiles for update to authenticated using (auth.uid() = id);
 
 -- ============ ROLES ============
-create table public.user_roles (
+create table if not exists public.user_roles (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   role public.app_role not null,
@@ -65,9 +74,7 @@ begin
   on conflict (id) do nothing;
 
   insert into public.user_roles (user_id, role)
-  values (new.id, case when lower(new.email) = 'superadmin@mybusiness.com'
-                       then 'super_admin'::public.app_role
-                       else 'viewer'::public.app_role end)
+  values (new.id, 'viewer'::public.app_role)
   on conflict (user_id, role) do nothing;
   return new;
 end;
@@ -82,7 +89,7 @@ begin new.updated_at = now(); return new; end;
 $$;
 
 -- ============ COURIERS ============
-create table public.couriers (
+create table if not exists public.couriers (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
   name text not null,
@@ -106,7 +113,7 @@ create policy "Super admins delete couriers" on public.couriers for delete to au
 create trigger couriers_touch before update on public.couriers for each row execute function public.touch_updated_at();
 
 -- ============ ORDERS ============
-create table public.orders (
+create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   order_no text not null unique,
   customer_name text not null,
@@ -122,11 +129,11 @@ alter table public.orders enable row level security;
 create policy "Staff read orders" on public.orders for select to authenticated using (true);
 create policy "Writers insert orders" on public.orders for insert to authenticated with check (public.can_write(auth.uid()));
 create policy "Writers update orders" on public.orders for update to authenticated using (public.can_write(auth.uid()));
-create index orders_customer_name_idx on public.orders (lower(customer_name));
-create index orders_phone_idx on public.orders (customer_phone);
+create index if not exists orders_customer_name_idx on public.orders (lower(customer_name));
+create index if not exists orders_phone_idx on public.orders (customer_phone);
 
 -- ============ DISPATCH BATCHES ============
-create table public.dispatch_batches (
+create table if not exists public.dispatch_batches (
   id uuid primary key default gen_random_uuid(),
   batch_no text not null unique,
   courier_id uuid not null references public.couriers(id),
@@ -143,11 +150,11 @@ alter table public.dispatch_batches enable row level security;
 create policy "Staff read batches" on public.dispatch_batches for select to authenticated using (true);
 create policy "Writers insert batches" on public.dispatch_batches for insert to authenticated with check (public.can_write(auth.uid()));
 create policy "Writers update batches" on public.dispatch_batches for update to authenticated using (public.can_write(auth.uid()));
-create index dispatch_batches_date_idx on public.dispatch_batches (dispatch_date desc);
+create index if not exists dispatch_batches_date_idx on public.dispatch_batches (dispatch_date desc);
 create trigger batches_touch before update on public.dispatch_batches for each row execute function public.touch_updated_at();
 
 -- ============ PARCELS ============
-create table public.parcels (
+create table if not exists public.parcels (
   id uuid primary key default gen_random_uuid(),
   parcel_no text not null unique,
   order_id uuid not null references public.orders(id) on delete cascade,
@@ -175,15 +182,15 @@ alter table public.parcels enable row level security;
 create policy "Staff read parcels" on public.parcels for select to authenticated using (true);
 create policy "Writers insert parcels" on public.parcels for insert to authenticated with check (public.can_write(auth.uid()));
 create policy "Writers update parcels" on public.parcels for update to authenticated using (public.can_write(auth.uid()));
-create index parcels_status_idx on public.parcels (status);
-create index parcels_courier_idx on public.parcels (courier_id);
-create index parcels_batch_idx on public.parcels (dispatch_batch_id);
-create index parcels_tracking_idx on public.parcels (tracking_number);
-create index parcels_dispatched_idx on public.parcels (dispatched_at desc);
+create index if not exists parcels_status_idx on public.parcels (status);
+create index if not exists parcels_courier_idx on public.parcels (courier_id);
+create index if not exists parcels_batch_idx on public.parcels (dispatch_batch_id);
+create index if not exists parcels_tracking_idx on public.parcels (tracking_number);
+create index if not exists parcels_dispatched_idx on public.parcels (dispatched_at desc);
 create trigger parcels_touch before update on public.parcels for each row execute function public.touch_updated_at();
 
 -- ============ STATUS HISTORY ============
-create table public.parcel_status_history (
+create table if not exists public.parcel_status_history (
   id uuid primary key default gen_random_uuid(),
   parcel_id uuid not null references public.parcels(id) on delete cascade,
   from_status public.parcel_status,
@@ -198,7 +205,7 @@ grant all on public.parcel_status_history to service_role;
 alter table public.parcel_status_history enable row level security;
 create policy "Staff read history" on public.parcel_status_history for select to authenticated using (true);
 create policy "Writers insert history" on public.parcel_status_history for insert to authenticated with check (public.can_write(auth.uid()));
-create index history_parcel_idx on public.parcel_status_history (parcel_id, created_at);
+create index if not exists history_parcel_idx on public.parcel_status_history (parcel_id, created_at);
 
 -- ============ LIFECYCLE PATH HELPER ============
 create or replace function public.status_path(_status public.parcel_status)

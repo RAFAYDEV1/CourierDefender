@@ -35,8 +35,8 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 function PaymentsPage() {
   const { data: me } = useMe();
-  const payables = useQuery({ queryKey: ["payables"], queryFn: () => getPayables() });
-  const settlements = useQuery({ queryKey: ["settlements"], queryFn: () => listSettlements({ data: {} }) });
+  const payables = useQuery({ queryKey: ["payables"], queryFn: () => getPayables(), enabled: !!me?.canFinance });
+  const settlements = useQuery({ queryKey: ["settlements"], queryFn: () => listSettlements({ data: {} }), enabled: !!me?.canFinance });
   const [creating, setCreating] = useState<PayableRow | null>(null);
 
   const rows = payables.data ?? [];
@@ -50,6 +50,16 @@ function PaymentsPage() {
     }),
     { cod: 0, fees: 0, ded: 0, net: 0, os: 0 },
   );
+
+  if (me && !me.canFinance) {
+    return (
+      <AppShell>
+        <Page>
+          <p className="text-sm text-muted-foreground">Courier payments are visible to finance roles only.</p>
+        </Page>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell>

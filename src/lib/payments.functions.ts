@@ -31,7 +31,7 @@ export const getPayables = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.rpc("courier_payables");
     if (error) fail(error, "Unable to load courier balances");
-    return (data ?? []).map((r) => ({
+    return (data ?? []).map((r: any) => ({
       ...r,
       return_fee: n(r.return_fee),
       delivered_count: n(r.delivered_count),
@@ -49,7 +49,7 @@ export const getPayables = createServerFn({ method: "GET" })
 
 export const listSettlements = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ courier: z.string().uuid().optional() }).parse(d ?? {}),
   )
   .handler(async ({ data, context }) => {
@@ -66,7 +66,7 @@ export const listSettlements = createServerFn({ method: "GET" })
 
 export const getSettlement = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     const [s, parcels, payments] = await Promise.all([
@@ -85,7 +85,7 @@ export const getSettlement = createServerFn({ method: "GET" })
 
 export const createSettlement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         courier: z.string().uuid(),
@@ -108,7 +108,7 @@ export const createSettlement = createServerFn({ method: "POST" })
 
 export const recordPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -133,7 +133,7 @@ export const recordPayment = createServerFn({ method: "POST" })
 
 export const disputeSettlement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ id: z.string().uuid(), note: z.string().min(3).max(500) }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -147,14 +147,20 @@ export const disputeSettlement = createServerFn({ method: "POST" })
 
 export const setReturnFee = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ id: z.string().uuid(), fee: z.number().min(0).max(100_000) }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
-      .from("couriers")
-      .update({ return_fee: data.fee })
-      .eq("id", data.id);
+    const { error } = await context.supabase.rpc("set_return_fee", { _courier: data.id, _fee: data.fee });
     if (error) fail(error, "Unable to update return fee");
+    return { ok: true };
+  });
+
+export const cancelSettlement = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("cancel_settlement", { _settlement: data.id });
+    if (error) fail(error, "Unable to cancel settlement");
     return { ok: true };
   });

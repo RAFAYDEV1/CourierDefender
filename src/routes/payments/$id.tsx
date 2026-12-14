@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { getSettlement, recordPayment, disputeSettlement } from "@/lib/payments.functions";
+import { getSettlement, recordPayment, disputeSettlement, cancelSettlement } from "@/lib/payments.functions";
 import { AppShell } from "@/components/ops/AppShell";
 import { Page, PageHeader, SectionTitle, EmptyState, ErrorState, TableSkeleton } from "@/components/ops/Page";
 import { PaymentBadge, StatusBadge } from "@/components/ops/StatusBadge";
@@ -164,6 +164,12 @@ function Actions({ id, balance }: { id: string; balance: number }) {
     onSuccess: () => { toast.success("Payment recorded"); setReference(""); done(); },
     onError: (e: Error) => toast.error(e.message),
   });
+  const navigate = useNavigate();
+  const cancel = useMutation({
+    mutationFn: () => cancelSettlement({ data: { id } }),
+    onSuccess: () => { toast.success("Settlement cancelled"); done(); navigate({ to: "/payments" }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
   const dispute = useMutation({
     mutationFn: (note: string) => disputeSettlement({ data: { id, note } }),
     onSuccess: () => { toast.success("Marked as disputed"); done(); },
@@ -203,6 +209,14 @@ function Actions({ id, balance }: { id: string; balance: number }) {
           className="rounded-md border border-danger/30 px-3 py-1.5 text-sm text-danger hover:bg-danger/5"
         >
           Mark disputed
+        </button>
+        <button
+          type="button"
+          disabled={cancel.isPending}
+          onClick={() => confirm("Cancel this settlement and release its parcels? Only works when no payment is recorded.") && cancel.mutate()}
+          className="rounded-md border px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent"
+        >
+          Cancel settlement
         </button>
       </div>
     </form>

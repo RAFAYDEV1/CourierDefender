@@ -1,3 +1,10 @@
+/** Quote a CSV cell and neutralise spreadsheet formula injection. */
+export const csvCell = (v: unknown) => {
+  let s = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+};
+
 export function formatPkr(value: number | null | undefined, opts?: { compact?: boolean }) {
   const n = Number(value ?? 0);
   if (opts?.compact) {

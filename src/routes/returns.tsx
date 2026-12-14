@@ -205,21 +205,10 @@ function ReturnsPage() {
                               <div className="inline-flex gap-1.5">
                                 <button
                                   disabled={busy}
-<<<<<<< HEAD
                                   onClick={() => mutate.mutate({ id: r.id, to: "return_received", note: "Checked in at warehouse" })}
                                   className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium hover:bg-muted disabled:opacity-50"
                                 >
                                   <PackageCheck className="size-3.5" aria-hidden /> Received
-=======
-                                  onClick={() =>
-                                    r.status === "returned"
-                                      ? mutate.mutate({ id: r.id, to: "return_in_transit", note: "Courier sending return back" })
-                                      : mutate.mutate({ id: r.id, to: "return_received", note: "Checked in at warehouse" })
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium hover:bg-muted disabled:opacity-50"
-                                >
-                                  <PackageCheck className="size-3.5" aria-hidden /> {r.status === "returned" ? "On its way" : "Received"}
->>>>>>> 0ec28a9e3851e18d28d65aa234a7b56f1046beaf
                                 </button>
                                 <button
                                   disabled={busy}

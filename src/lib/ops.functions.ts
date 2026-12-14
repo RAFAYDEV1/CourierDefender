@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { csvCell } from "./format";
 import { PARCEL_STATUSES, type ParcelStatus, type PaymentStatus, type AppRole } from "./status";
 
 function clean<T extends Record<string, unknown>>(o: T) {
@@ -72,31 +73,105 @@ export const getDashboard = createServerFn({ method: "GET" })
       supabase.rpc("parcel_trends", { _days: 21 }),
       supabase.rpc("courier_performance", {}),
     ]);
-    if (summary.error) fail(summary.error, "Unable to load dashboard summary");
-    if (trends.error) fail(trends.error, "Unable to load trends");
-    if (perf.error) fail(perf.error, "Unable to load courier performance");
+
+    let summaryData: DashboardSummary;
+    if (summary.error) {
+      console.warn("dashboard_summary RPC error, executing fallback query:", summary.error.message);
+      const [
+        { count: totalOrders },
+        { count: totalParcels },
+        { data: parcels },
+        { count: activeCouriers },
+        { count: openBatches },
+      ] = await Promise.all([
+        supabase.from("orders").select("*", { count: "exact", head: true }),
+        supabase.from("parcels").select("*", { count: "exact", head: true }),
+        supabase
+          .from("parcels")
+          .select("status, dispatched_at, cod_amount, courier_charges, payment_status, expected_delivery_date"),
+        supabase.from("couriers").select("*", { count: "exact", head: true }).eq("status", "active"),
+        supabase.from("dispatch_batches").select("*", { count: "exact", head: true }).eq("status", "open"),
+      ]);
+      const rows = parcels ?? [];
+      const todayStr = new Date().toISOString().split("T")[0]!;
+      summaryData = {
+        total_orders: totalOrders ?? 0,
+        total_parcels: totalParcels ?? 0,
+        pending: rows.filter((r) => ["pending", "ready_for_dispatch"].includes(r.status)).length,
+        dispatched: rows.filter((r) => r.dispatched_at != null).length,
+        in_flight: rows.filter((r) => ["dispatched", "in_transit", "out_for_delivery"].includes(r.status)).length,
+        in_transit: rows.filter((r) => r.status === "in_transit").length,
+        delivered: rows.filter((r) => r.status === "delivered").length,
+        failed: rows.filter((r) => r.status === "delivery_failed").length,
+        returned_reported: rows.filter((r) =>
+          ["returned", "return_in_transit", "return_received", "return_missing"].includes(r.status),
+        ).length,
+        returns_pending: rows.filter((r) => ["returned", "return_in_transit"].includes(r.status)).length,
+        returns_received: rows.filter((r) => r.status === "return_received").length,
+        returns_missing: rows.filter((r) => r.status === "return_missing").length,
+        cancelled: rows.filter((r) => r.status === "cancelled").length,
+        cod_delivered: rows
+          .filter((r) => r.status === "delivered")
+          .reduce((s, r) => s + Number(r.cod_amount || 0), 0),
+        cod_in_flight: rows
+          .filter((r) => ["dispatched", "in_transit", "out_for_delivery"].includes(r.status))
+          .reduce((s, r) => s + Number(r.cod_amount || 0), 0),
+        courier_charges_total: rows
+          .filter((r) => r.dispatched_at != null)
+          .reduce((s, r) => s + Number(r.courier_charges || 0), 0),
+        courier_charges_outstanding: rows
+          .filter(
+            (r) =>
+              r.dispatched_at != null && ["unpaid", "partially_paid"].includes(r.payment_status),
+          )
+          .reduce((s, r) => s + Number(r.courier_charges || 0), 0),
+        overdue: rows.filter(
+          (r) =>
+            ["dispatched", "in_transit", "out_for_delivery"].includes(r.status) &&
+            r.expected_delivery_date != null &&
+            r.expected_delivery_date < todayStr,
+        ).length,
+        active_couriers: activeCouriers ?? 0,
+        open_batches: openBatches ?? 0,
+      };
+    } else {
+      summaryData = summary.data as unknown as DashboardSummary;
+    }
+
+    let trendsData = (trends.data ?? []).map((t: any) => ({
+      day: t.day,
+      dispatched: Number(t.dispatched),
+      delivered: Number(t.delivered),
+      returned: Number(t.returned),
+    }));
+    if (trends.error) {
+      console.warn("parcel_trends RPC error:", trends.error.message);
+      trendsData = [];
+    }
+
+    let couriersData = (perf.data ?? []).map((c: any) => ({
+      ...c,
+      total: Number(c.total),
+      delivered: Number(c.delivered),
+      in_flight: Number(c.in_flight),
+      failed: Number(c.failed),
+      returned: Number(c.returned),
+      returns_received: Number(c.returns_received),
+      returns_missing: Number(c.returns_missing),
+      avg_delivery_days: c.avg_delivery_days == null ? null : Number(c.avg_delivery_days),
+      charges: Number(c.charges),
+      outstanding: Number(c.outstanding),
+      cod_delivered: Number(c.cod_delivered),
+    }));
+    if (perf.error) {
+      console.warn("courier_performance RPC error:", perf.error.message);
+      couriersData = [];
+    }
+
     return {
-      summary: summary.data as unknown as DashboardSummary,
-      trends: (trends.data ?? []).map((t) => ({
-        day: t.day,
-        dispatched: Number(t.dispatched),
-        delivered: Number(t.delivered),
-        returned: Number(t.returned),
-      })),
-      couriers: (perf.data ?? []).map((c) => ({
-        ...c,
-        total: Number(c.total),
-        delivered: Number(c.delivered),
-        in_flight: Number(c.in_flight),
-        failed: Number(c.failed),
-        returned: Number(c.returned),
-        returns_received: Number(c.returns_received),
-        returns_missing: Number(c.returns_missing),
-        avg_delivery_days: c.avg_delivery_days == null ? null : Number(c.avg_delivery_days),
-        charges: Number(c.charges),
-        outstanding: Number(c.outstanding),
-        cod_delivered: Number(c.cod_delivered),
-      })),
+      summary: summaryData,
+      trends: trendsData,
+      couriers: couriersData,
     };
   });
 
@@ -150,7 +225,7 @@ export type ParcelRow = {
 
 export const listParcels = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => parcelFilterSchema.parse(d ?? {}))
+  .validator((d: unknown) => parcelFilterSchema.parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const { data: res, error } = await context.supabase.rpc(
       "search_parcels",
@@ -166,14 +241,14 @@ export const listParcels = createServerFn({ method: "GET" })
         _offset: (data.page - 1) * data.pageSize,
       }),
     );
-    if (error) fail(error, "Unable to load parcels");
+    if (error || !res) fail(error, "Unable to load parcels");
     const out = res as unknown as { total: number; rows: ParcelRow[] };
     return { total: Number(out.total), rows: out.rows ?? [] };
   });
 
 export const getParcel = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: parcel, error } = await supabase
@@ -196,7 +271,7 @@ export const getParcel = createServerFn({ method: "GET" })
 
 export const changeParcelStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({ id: z.string().uuid(), to: parcelStatusEnum, note: z.string().max(500).optional() })
       .parse(d),
@@ -223,9 +298,11 @@ export const listCouriers = createServerFn({ method: "GET" })
       context.supabase.rpc("courier_performance", {}),
     ]);
     if (error) fail(error, "Unable to load couriers");
-    if (perf.error) fail(perf.error, "Unable to load courier statistics");
-    const stats = new Map((perf.data ?? []).map((p) => [p.courier_id, p]));
-    return (couriers ?? []).map((c) => {
+    if (perf.error) {
+      console.warn("courier_performance RPC error in listCouriers:", perf.error.message);
+    }
+    const stats = new Map((perf.data ?? []).map((p: any) => [p.courier_id, p]));
+    return (couriers ?? []).map((c: any) => {
       const s = stats.get(c.id);
       return {
         ...c,
@@ -263,7 +340,7 @@ const courierSchema = z.object({
 
 export const saveCourier = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => courierSchema.parse(d))
+  .validator((d: unknown) => courierSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { id, ...rest } = data;
     const payload = {
@@ -291,7 +368,7 @@ export const saveCourier = createServerFn({ method: "POST" })
 
 export const setCourierStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ id: z.string().uuid(), status: z.enum(["active", "inactive"]) }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -325,7 +402,7 @@ export type BatchRow = {
 
 export const listDispatches = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         courier: z.string().uuid().optional(),
@@ -350,7 +427,7 @@ export const listDispatches = createServerFn({ method: "GET" })
 
 export const getDispatch = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: batch, error } = await context.supabase
       .from("dispatch_batches")
@@ -378,7 +455,7 @@ export const listReadyParcels = createServerFn({ method: "GET" })
 
 export const createDispatch = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         courier: z.string().uuid(),
@@ -424,9 +501,226 @@ export type SearchResults = {
 
 export const globalSearch = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ q: z.string().trim().min(2).max(80) }).parse(d))
+  .validator((d: unknown) => z.object({ q: z.string().trim().min(2).max(80) }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: res, error } = await context.supabase.rpc("global_search", { _q: data.q });
     if (error) fail(error, "Search failed");
     return res as unknown as SearchResults;
+  });
+
+/* ---------------- Parcel create / edit ---------------- */
+const parcelInput = z.object({
+  customer_name: z.string().trim().min(2).max(120),
+  phone: z.string().trim().max(40).optional(),
+  address: z.string().trim().max(300).optional(),
+  city: z.string().trim().max(80).optional(),
+  total: z.number().min(0).max(100_000_000),
+  cod: z.number().min(0).max(100_000_000),
+  items: z.number().int().min(1).max(1000),
+  weight: z.number().min(0.01).max(1000),
+  notes: z.string().trim().max(500).optional(),
+});
+
+export const createParcel = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) => parcelInput.parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: id, error } = await context.supabase.rpc(
+      "create_order_with_parcel",
+      clean({
+        _customer_name: data.customer_name,
+        _phone: data.phone,
+        _address: data.address,
+        _city: data.city,
+        _total: data.total,
+        _cod: data.cod,
+        _items: data.items,
+        _weight: data.weight,
+        _notes: data.notes,
+      }),
+    );
+    if (error) fail(error, "Unable to create the parcel");
+    return { id: id as string };
+  });
+
+export const updateParcel = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) => parcelInput.omit({ total: true }).extend({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc(
+      "update_parcel_details",
+      clean({
+        _parcel: data.id,
+        _customer_name: data.customer_name,
+        _phone: data.phone,
+        _address: data.address,
+        _city: data.city,
+        _cod: data.cod,
+        _items: data.items,
+        _weight: data.weight,
+        _notes: data.notes,
+      }),
+    );
+    if (error) fail(error, "Unable to update the parcel");
+    return { ok: true };
+  });
+
+/* ---------------- Batch close ---------------- */
+export const closeDispatch = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("close_dispatch_batch", { _batch: data.id });
+    if (error) fail(error, "Unable to close the dispatch");
+    return { ok: true };
+  });
+
+/* ---------------- Users & roles ---------------- */
+export const listUsers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const [p, r] = await Promise.all([
+      context.supabase.from("profiles").select("id, full_name, email, created_at").order("created_at"),
+      context.supabase.from("user_roles").select("user_id, role"),
+    ]);
+    if (p.error) fail(p.error, "Unable to load users");
+    const roles = new Map((r.data ?? []).map((x) => [x.user_id, x.role as AppRole]));
+    return (p.data ?? []).map((u) => ({ ...u, role: roles.get(u.id) ?? ("viewer" as AppRole) }));
+  });
+
+export const setUserRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        role: z.enum(["super_admin", "operations_manager", "warehouse_staff", "accounts_staff", "viewer"]),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("set_user_role", { _user: data.id, _role: data.role });
+    if (error) fail(error, "Unable to change the role");
+    return { ok: true };
+  });
+
+/* ---------------- CSV export ---------------- */
+
+export const exportParcelsCsv = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) => parcelFilterSchema.omit({ page: true, pageSize: true }).parse(d ?? {}))
+  .handler(async ({ data, context }) => {
+    const { data: res, error } = await context.supabase.rpc(
+      "search_parcels",
+      clean({
+        _q: data.q?.trim() || undefined,
+        _statuses: data.status?.length ? data.status : undefined,
+        _courier: data.courier,
+        _payment: data.payment?.length ? data.payment : undefined,
+        _from: data.from,
+        _to: data.to,
+        _batch: data.batch,
+        _limit: 5000,
+        _offset: 0,
+      }),
+    );
+    if (error) fail(error, "Unable to export parcels");
+    const rows = ((res as unknown as { rows: ParcelRow[] })?.rows ?? []) as ParcelRow[];
+    const cols: (keyof ParcelRow)[] = [
+      "parcel_no", "order_no", "customer_name", "customer_phone", "city", "courier_name",
+      "batch_no", "tracking_number", "cod_amount", "courier_charges", "status", "payment_status",
+      "dispatched_at", "delivered_at", "returned_at", "created_at",
+    ];
+    return [cols.join(","), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(","))].join("\n");
+  });
+
+/* ---------------- Complaints ---------------- */
+const COMPLAINT_CATEGORIES = ["damaged", "lost", "delayed", "wrong_item", "payment", "other"] as const;
+
+export const listComplaints = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) =>
+    z.object({ status: z.enum(["open", "resolved"]).optional(), parcel: z.string().uuid().optional() }).parse(d ?? {}),
+  )
+  .handler(async ({ data, context }) => {
+    let q = context.supabase
+      .from("complaints")
+      .select("*, parcels(id, parcel_no, orders(customer_name))")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (data.status) q = q.eq("status", data.status);
+    if (data.parcel) q = q.eq("parcel_id", data.parcel);
+    const { data: rows, error } = await q;
+    if (error) fail(error, "Unable to load complaints");
+    return rows ?? [];
+  });
+
+export const raiseComplaint = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) =>
+    z
+      .object({
+        parcel: z.string().uuid(),
+        category: z.enum(COMPLAINT_CATEGORIES),
+        description: z.string().trim().min(3).max(1000),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("raise_complaint", {
+      _parcel: data.parcel,
+      _category: data.category,
+      _description: data.description,
+    });
+    if (error) fail(error, "Unable to raise the complaint");
+    return { ok: true };
+  });
+
+export const resolveComplaint = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) =>
+    z.object({ id: z.string().uuid(), resolution: z.string().trim().min(3).max(1000) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("resolve_complaint", { _id: data.id, _resolution: data.resolution });
+    if (error) fail(error, "Unable to resolve the complaint");
+    return { ok: true };
+  });
+
+export const setTracking = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) => z.object({ id: z.string().uuid(), tracking: z.string().trim().min(3).max(60) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("set_tracking_number", { _parcel: data.id, _tracking: data.tracking });
+    if (error) fail(error, "Unable to update tracking number");
+    return { ok: true };
+  });
+
+/* ---------------- Reports ---------------- */
+export const getCourierReport = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) =>
+    z
+      .object({
+        from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      })
+      .parse(d ?? {}),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: rows, error } = await context.supabase.rpc("courier_performance", clean({ _from: data.from, _to: data.to }));
+    if (error) fail(error, "Unable to load the report");
+    return (rows ?? []).map((c: any) => ({
+      code: c.code as string,
+      name: c.name as string,
+      total: Number(c.total),
+      delivered: Number(c.delivered),
+      failed: Number(c.failed),
+      returned: Number(c.returned),
+      returns_missing: Number(c.returns_missing),
+      avg_delivery_days: c.avg_delivery_days == null ? null : Number(c.avg_delivery_days),
+      charges: Number(c.charges),
+      outstanding: Number(c.outstanding),
+      cod_delivered: Number(c.cod_delivered),
+    }));
   });
