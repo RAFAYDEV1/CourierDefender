@@ -21,7 +21,7 @@ export const getMe = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const [{ data: profile }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("id, full_name, email").eq("id", userId).maybeSingle(),
+      supabase.from("profiles").select("id, full_name, email, org_id, organizations(name)").eq("id", userId).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", userId),
     ]);
     const roleList = (roles ?? []).map((r) => r.role as AppRole);
@@ -32,6 +32,8 @@ export const getMe = createServerFn({ method: "GET" })
       id: userId,
       name: profile?.full_name ?? profile?.email ?? "User",
       email: profile?.email ?? "",
+      orgId: profile?.org_id ?? null,
+      orgName: (profile?.organizations as { name: string } | null)?.name ?? null,
       roles: roleList,
       canWrite,
       canFinance: roleList.some((r) =>
@@ -723,4 +725,46 @@ export const getCourierReport = createServerFn({ method: "GET" })
       outstanding: Number(c.outstanding),
       cod_delivered: Number(c.cod_delivered),
     }));
+  });
+
+/* ---------------- Organizations ---------------- */
+export const createOrganization = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) => z.object({ name: z.string().trim().min(2).max(120) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("create_organization", { _name: data.name });
+    if (error) fail(error, "Unable to create the organization");
+    return { ok: true };
+  });
+
+const roleEnum = z.enum(["super_admin", "operations_manager", "warehouse_staff", "accounts_staff", "viewer"]);
+
+export const addMember = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) => z.object({ email: z.string().trim().email().max(160), role: roleEnum }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("add_org_member", { _email: data.email, _role: data.role });
+    if (error) fail(error, "Unable to add the member");
+    return { ok: true };
+  });
+
+export const removeMember = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("remove_org_member", { _user: data.id });
+    if (error) fail(error, "Unable to remove the member");
+    return { ok: true };
+  });
+
+export const listAudit = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("audit_log")
+      .select("id, at, actor_name, action, entity, entity_id, before, after")
+      .order("at", { ascending: false })
+      .limit(200);
+    if (error) fail(error, "Unable to load the audit log");
+    return data ?? [];
   });

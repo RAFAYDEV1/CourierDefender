@@ -349,12 +349,36 @@ export type Database = {
           },
         ]
       }
+      organizations: {
+        Row: { created_at: string; id: string; name: string; parcel_limit: number | null; plan: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      audit_log: {
+        Row: {
+          action: string
+          actor: string | null
+          actor_name: string | null
+          after: Json | null
+          at: string
+          before: Json | null
+          entity: string
+          entity_id: string | null
+          id: number
+          org_id: string | null
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
           email: string | null
           full_name: string | null
           id: string
+          org_id: string | null
         }
         Insert: {
           created_at?: string
@@ -368,7 +392,15 @@ export type Database = {
           full_name?: string | null
           id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       complaints: {
         Row: {
@@ -547,6 +579,9 @@ export type Database = {
       resolve_complaint: { Args: { _id: string; _resolution: string }; Returns: undefined }
       set_tracking_number: { Args: { _parcel: string; _tracking: string }; Returns: undefined }
       set_return_fee: { Args: { _courier: string; _fee: number }; Returns: undefined }
+      create_organization: { Args: { _name: string }; Returns: string }
+      add_org_member: { Args: { _email: string; _role: Database["public"]["Enums"]["app_role"] }; Returns: undefined }
+      remove_org_member: { Args: { _user: string }; Returns: undefined }
       close_dispatch_batch: { Args: { _batch: string }; Returns: undefined }
       set_user_role: { Args: { _user: string; _role: Database["public"]["Enums"]["app_role"] }; Returns: undefined }
       cancel_settlement: { Args: { _settlement: string }; Returns: undefined }

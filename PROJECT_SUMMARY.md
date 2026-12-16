@@ -11,10 +11,12 @@ Roles: `super_admin`, `operations_manager`, `warehouse_staff` (write), `accounts
 
 ## Setup
 - `npm i && npm run dev`; env in `.env` (`SUPABASE_*` and `VITE_SUPABASE_*`). `.env` is untracked: set the same variables on any host.
-- Database: run `drizzle/new_project_setup.sql` (migrations 0000-0009) in a fresh Supabase project's SQL editor.
+- Database: run `drizzle/new_project_setup.sql` (migrations 0000-0011) in a fresh Supabase project's SQL editor.
 - Dev-only test users (one per role): `drizzle/seed/test_users.sql` (git-ignored, contains passwords).
-- First super admin on a fresh project (new sign-ups get no role):
-  `insert into public.user_roles (user_id, role) select id, 'super_admin' from auth.users where email = '<you>';`
+- Organizations: each user belongs to one organization. A new sign-up sees an onboarding screen and creates their own organization (becoming its super admin), or is added by a super admin on the Users page.
+- To attach yourself to the demo data created by migration 0001 instead:
+  `update public.profiles set org_id = (select id from public.organizations order by created_at limit 1) where email = '<you>'; insert into public.user_roles (user_id, role) select id, 'super_admin' from public.profiles where email = '<you>';`
+- Tests: `npm test` (in-memory Postgres via PGlite; applies every migration and checks org isolation, roles, lifecycle, audit log).
 
 ## Migrations
 | # | Purpose |
@@ -24,6 +26,8 @@ Roles: `super_admin`, `operations_manager`, `warehouse_staff` (write), `accounts
 | 0007 | Complaints, manual tracking number edits |
 | 0008 | Security hardening (roles, RLS, return-fee guard, status transitions, numbering locks) |
 | 0009 | Settlements/payments/payables restricted to finance roles |
+| 0010 | Multi-tenancy: organizations, org_id everywhere, restrictive RLS, org-scoped functions, onboarding, member management, plan parcel limit |
+| 0011 | Append-only audit log (couriers, dispatches, settlements, payments, complaints, roles) |
 
 ## Security issues: status
 | Issue | Status |
@@ -45,7 +49,8 @@ Roles: `super_admin`, `operations_manager`, `warehouse_staff` (write), `accounts
 - Email confirmation setting is a Supabase dashboard choice; enable it for production.
 - Warehouse staff and viewers can still see COD amounts and courier charges on parcels and the dashboard.
 - Rotate any credential that ever appeared in git history; history was not rewritten.
-- No automated tests or CI; no audit log beyond parcel status history.
+- One organization per user (no org switcher). Order and parcel numbers come from global sequences, so they are unique but not gapless per organization.
+- No billing yet: organizations have a `plan` and optional `parcel_limit`, edited by SQL.
 
 ## Not built
 - Automatic courier tracking sync (needs each courier's API credentials; tracking numbers are edited manually).

@@ -18,11 +18,13 @@ import {
   ShieldCheck,
   Plus,
   Users,
+  ScrollText,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/use-me";
 import { ROLE_META } from "@/lib/status";
 import { GlobalSearch } from "./GlobalSearch";
+import { Onboarding } from "./Onboarding";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -41,7 +43,10 @@ const NAV = [
   },
   {
     section: "Administration",
-    items: [{ to: "/users", label: "Users & roles", icon: Users, need: "admin" }],
+    items: [
+      { to: "/users", label: "Users & roles", icon: Users, need: "admin" },
+      { to: "/audit", label: "Audit log", icon: ScrollText, need: "admin" },
+    ],
   },
 ] as const;
 
@@ -149,6 +154,7 @@ function UserBlock() {
           <div className="truncate text-[12.5px] font-medium text-sidebar-accent-foreground">
             {me?.name ?? me?.email ?? "User"}
           </div>
+          {me?.orgName && <div className="truncate text-[10px] text-sidebar-foreground/50">{me.orgName}</div>}
           <div className="truncate text-[11px] text-sidebar-foreground/60 flex items-center gap-1">
             {role === "super_admin" && (
               <ShieldCheck className="size-3 text-sidebar-primary inline" />
@@ -251,7 +257,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1">{children}</main>
+        <main className="flex-1">{me && !me.orgId ? <Onboarding email={me.email} /> : children}</main>
       </div>
     </div>
   );
